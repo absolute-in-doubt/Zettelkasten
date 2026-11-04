@@ -19,6 +19,7 @@ Index: [[Java+]]
 	- [[ConcurrentHashMap - Java Core]]
 - [[Executor & ExecutorService - Multithreading Java]]
 - [[ForkJoingPool - Multithreading Java]]
+	- [[ForkJoinPool.commonPool() configuration - Multithreading Java]]
 
 - [[Future vs CompletableFuture - Multithreading Java]]
 - [[ThreadLocal - Multithreading Java]]
@@ -27,6 +28,10 @@ Index: [[Java+]]
 - [[Deadlock & LiveLock - Multithreading Java]]
 	- [[Обнаружение Deadlocks через Thread Dump]]
 
+
+Multithreading anomalies (просто практические кейсы):
+-  [[Anomalies while using HashMap concurrently - Multithreading]]
+- [[Safe publication - Multithreading]]
 
 
 ----

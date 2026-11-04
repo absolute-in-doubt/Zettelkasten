@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "6 - Main Notes/Views - SQL.md",
+                "file": "6 - Main Notes/2PC - System Design Patterns.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": true,
@@ -28,7 +28,7 @@
                 }
               },
               "icon": "lucide-file",
-              "title": "Views - SQL"
+              "title": "2PC - System Design Patterns"
             }
           },
           {
@@ -37,7 +37,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "7 - Work/Analysis1 - SA & BA.md",
+                "file": "6 - Main Notes/JWT - System Design.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": true,
@@ -52,7 +52,31 @@
                 }
               },
               "icon": "lucide-file",
-              "title": "Analysis1 - SA & BA"
+              "title": "JWT - System Design"
+            }
+          },
+          {
+            "id": "87f434a0e3e4dd17",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "4 - Indexes/Java Core.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": true,
+                "backlinkOpts": {
+                  "collapseAll": false,
+                  "extraContext": false,
+                  "sortOrder": "alphabetical",
+                  "showSearch": false,
+                  "searchQuery": "",
+                  "backlinkCollapsed": false,
+                  "unlinkedCollapsed": true
+                }
+              },
+              "icon": "lucide-file",
+              "title": "Java Core"
             }
           },
           {
@@ -61,7 +85,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "6 - Main Notes/UML диаграмма классов.md",
+                "file": "3 - Tags/PostgreSQL DB.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": true,
@@ -76,7 +100,79 @@
                 }
               },
               "icon": "lucide-file",
-              "title": "UML диаграмма классов"
+              "title": "PostgreSQL DB"
+            }
+          },
+          {
+            "id": "c636827793b16786",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "6 - Main Notes/Client-side participation in the group coordination - Kafka.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": true,
+                "backlinkOpts": {
+                  "collapseAll": false,
+                  "extraContext": false,
+                  "sortOrder": "alphabetical",
+                  "showSearch": false,
+                  "searchQuery": "",
+                  "backlinkCollapsed": false,
+                  "unlinkedCollapsed": true
+                }
+              },
+              "icon": "lucide-file",
+              "title": "Client-side participation in the group coordination - Kafka"
+            }
+          },
+          {
+            "id": "3da279d62271ee1e",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "3 - Tags/PostgreSQL DB.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": true,
+                "backlinkOpts": {
+                  "collapseAll": false,
+                  "extraContext": false,
+                  "sortOrder": "alphabetical",
+                  "showSearch": false,
+                  "searchQuery": "",
+                  "backlinkCollapsed": false,
+                  "unlinkedCollapsed": true
+                }
+              },
+              "icon": "lucide-file",
+              "title": "PostgreSQL DB"
+            }
+          },
+          {
+            "id": "0ae5dcc1dff78b6f",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "6 - Main Notes/Bulkhead implementation - Resilience4j.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": true,
+                "backlinkOpts": {
+                  "collapseAll": false,
+                  "extraContext": false,
+                  "sortOrder": "alphabetical",
+                  "showSearch": false,
+                  "searchQuery": "",
+                  "backlinkCollapsed": false,
+                  "unlinkedCollapsed": true
+                }
+              },
+              "icon": "lucide-file",
+              "title": "Bulkhead implementation - Resilience4j"
             }
           },
           {
@@ -85,7 +181,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "6 - Main Notes/Indexing & reindexing - Pandas.md",
+                "file": "6 - Main Notes/ForkJoinPool.commonPool() configuration - Multithreading Java.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": true,
@@ -100,7 +196,31 @@
                 }
               },
               "icon": "lucide-file",
-              "title": "Indexing & reindexing - Pandas"
+              "title": "ForkJoinPool.commonPool() configuration - Multithreading Java"
+            }
+          },
+          {
+            "id": "d0d72ea269c4f523",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "6 - Main Notes/Future vs CompletableFuture - Multithreading Java.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": true,
+                "backlinkOpts": {
+                  "collapseAll": false,
+                  "extraContext": false,
+                  "sortOrder": "alphabetical",
+                  "showSearch": false,
+                  "searchQuery": "",
+                  "backlinkCollapsed": false,
+                  "unlinkedCollapsed": true
+                }
+              },
+              "icon": "lucide-file",
+              "title": "Future vs CompletableFuture - Multithreading Java"
             }
           },
           {
@@ -185,7 +305,7 @@
             "state": {
               "type": "search",
               "state": {
-                "query": "InputStream",
+                "query": "GraphQL",
                 "matchingCase": false,
                 "explainSearch": false,
                 "collapseAll": false,
@@ -304,42 +424,43 @@
   },
   "active": "952413f70622f4b1",
   "lastOpenFiles": [
-    "4 - Indexes/SQL.md",
-    "6 - Main Notes/WITH - SQL.md",
-    "7 - Work/Analysis1 - SA & BA.md",
-    "2 - Source Materials/Pasted image 20261013174822.png",
-    "2 - Source Materials/Pasted image 20261012124524.png",
-    "2 - Source Materials/Pasted image 20261011110550.png",
-    "2 - Source Materials/Pasted image 20261011105935.png",
-    "2 - Source Materials/Pasted image 20261011104901.png",
-    "2 - Source Materials/Pasted image 20261011104043.png",
-    "2 - Source Materials/Pasted image 20261011102121.png",
-    "2 - Source Materials/Pasted image 20261010112656.png",
-    "2 - Source Materials/Pasted image 20260930112643.png",
-    "2 - Source Materials/Pasted image 20261010112606.png",
-    "7 - Work",
-    "4 - Indexes/SA & BA.md",
-    "6 - Main Notes/Системный анализ в целом.md",
-    "6 - Main Notes/SELECT - SQL.md",
-    "6 - Main Notes/Stream API.md",
-    "6 - Main Notes/collect(), Collector, Collectors - Stream API.md",
-    "6 - Main Notes/groupingBy collector - StreamAPI.md",
-    "6 - Main Notes/Non-terminal & terminal operations - Stream API.md",
-    "6 - Main Notes/Виды stream и создание экземпляров - Stream API.md",
-    "4 - Indexes/Java+.md",
-    "4 - Indexes/Java Core.md",
-    "6 - Main Notes/Autoboxing & Autounboxing - Java Core.md",
-    "6 - Main Notes/Scanner vs BufferedStreamReader - Java Core.md",
-    "6 - Main Notes/Scanner vs BufferedStreamReader - Java Core - Flashcards.md",
-    "6 - Main Notes/IO - Java Core.md",
-    "6 - Main Notes/Ликбез по энергосистеме - BA собес.md",
-    "6 - Main Notes/UML диаграмма классов.md",
-    "6 - Main Notes/BPMN диаграмма.md",
-    "6 - Main Notes/4 years - Raiffeisen + RSHB - Legend.md",
+    "4 - Indexes/System Design.md",
+    "4 - Indexes/General.md",
+    "6 - Main Notes/ВУ - General.md",
+    "6 - Main Notes/JWT - System Design.md",
+    "6 - Main Notes/ВУ - Legend.md",
     "4 - Indexes/HR параша.md",
-    "6 - Main Notes/Conditional operators - Python.md",
-    "6 - Main Notes/Analysis.md",
-    "6 - Main Notes/Indexing & reindexing - Pandas.md",
+    "6 - Main Notes/Bulkhead implementation - Resilience4j.md",
+    "6 - Main Notes/Project Loom (Virtual Threads) - Java.md",
+    "6 - Main Notes/Project Loom под капотом - Java.md",
+    "6 - Main Notes/ForkJoinPool.commonPool() configuration - Multithreading Java.md",
+    "3 - Tags/Multithreading.md",
+    "6 - Main Notes/ForkJoingPool - Multithreading Java.md",
+    "6 - Main Notes/Future vs CompletableFuture - Multithreading Java.md",
+    "4 - Indexes/Java+.md",
+    "6 - Main Notes/Interview fuck up questions.md",
+    "6 - Main Notes/Resilience4j.md",
+    "6 - Main Notes/Bulkhead - System Design Patterns.md",
+    "6 - Main Notes/Cirquit Breaker - System Design Patterns.md",
+    "6 - Main Notes/Giant flashcards on all topics.md",
+    "6 - Main Notes/Client-side participation in the group coordination - Kafka.md",
+    "Pasted image 20261030204119.png",
+    "3 - Tags/Kafka.md",
+    "6 - Main Notes/Ребалансировка - Kafka.md",
+    "Pasted image 20261030203724.png",
+    "6 - Main Notes/Kafka Group Membership Protocol.md",
+    "Pasted image 20261030203549.png",
+    "Pasted image 20261030203212.png",
+    "Pasted image 20261030202112.png",
+    "Pasted image 20261030201856.png",
+    "Pasted image 20261030201752.png",
+    "Pasted image 20261030201444.png",
+    "Pasted image 20261030195834.png",
+    "Pasted image 20261030195457.png",
+    "6 - Main Notes/Конфигурация Broker - Kafka.md",
+    "6 - Main Notes/Docker.md",
+    "6 - Main Notes/cgroups - Docker.md",
+    "7 - Work",
     "desktop.ini",
     "2 - Source Materials/RSHB_Sber_resume.pdf",
     "RSHB_Sber_resume.pdf",

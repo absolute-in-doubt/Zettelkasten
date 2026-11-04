@@ -184,4 +184,9 @@ A:  Метод суперкласса считается реализацией 
 <!--ID: 1757700835936-->
 
 
+Q: Suppose both an abstract class and an interface offer a method called process(). Can a concrete class inherit both implementations? If not, how would you resolve it?
+A: Obviously a class can't inherit them at once. And we have a strict rule: **Class methods take precedence over interface default methods.**
+	
+So the abstract class implementation wins.
+<!--ID: 1793344533056-->
 

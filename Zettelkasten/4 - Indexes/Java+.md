@@ -100,6 +100,9 @@ Eclipse
 ### [[LangChain4j]]
 
 
+### [[Linux]]
+
+
 ### [[Logging]]
 
 
@@ -122,6 +125,9 @@ Eclipse
 
 
 ### [[Observability]]
+
+
+### [[Project Loom (Virtual Threads) - Java]]
 
 
 ### [[Redis]]

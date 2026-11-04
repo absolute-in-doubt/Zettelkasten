@@ -44,14 +44,17 @@
 	- [[Инструменты поллинга Inbox, Outbox - Patterns]]
 	- [[кейс @TransactionalEventListener for OutBox - Patterns]]
 - [[SAGA - System Design Patterns]]
+- [[2PC - System Design Patterns]]
 - [[CQRS - System Design Patterns]]
 - [[Event Sourcing - System Design Patterns]]
 - [[Cirquit Breaker - System Design Patterns]]
+- [[Bulkhead - System Design Patterns]]
 
 
 ### [[Resilience4j]]
 
 
+---
 ### API Design
 
 
@@ -64,7 +67,8 @@
 - [[GraphQL standard]]
 
 
-### Protocols
+---
+### Authentication
 
 - [[OAuth 2.0 - System Design]]
 - [[OpenID Connect - System Design]]
@@ -75,6 +79,7 @@
 
 - [[Opaque token - System Design]]
 - [[JWT - System Design]]
+
 
 ---
 - https://habr.com/ru/articles/770564 - большой конспект с ByteByteGo

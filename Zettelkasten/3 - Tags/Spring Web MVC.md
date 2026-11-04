@@ -2,6 +2,8 @@
 Index: [[Spring]]
 
 
+[[Project Loom - кратко самое главное - Java#4. Интеграция со Spring Boot (Web MVC)|Включение Virtual Threads в Spring Web MVC]]
+
 
 [[WebApplicationContext - Spring MVC]]
 	- [[Конфигурация WebApplicationContext - Spring MVC]]

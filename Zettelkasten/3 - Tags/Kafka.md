@@ -21,6 +21,8 @@ Internals:
 - [[Структура сообщения - Kafka]]
 - [[Как хранятся сообщения - Kafka]]
 - [[Ребалансировка - Kafka]]
+	- [[Client-side participation in the group coordination - Kafka]]
+	- [[Kafka Group Membership Protocol]]
 - [[События самой Kafka]]
 
 - [[Отправка сообщения + Batching and Compression - Kafka]]

@@ -17,7 +17,7 @@ Linux Building Blocks:
 ##### Commands:
 - [[Docker build process - Docker]]
 - [[Подключение к запущенному контейнеру - Docker]]
-[[Подключение к запущенному контейнеру - Docker]]
+
 - [[Persistence - Docker]]
 
 

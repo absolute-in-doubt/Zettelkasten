@@ -49,7 +49,7 @@ Tags:
 
 ---
 
-## 2. `@SpringBootTest`
+## 2. [[@SpringBootTest - Spring Test|@SpringBootTest]]
 
 Специфичная для Spring Boot аннотация, поднимает **«почти весь» application context** (интеграционный тест по умолчанию).
 

@@ -88,16 +88,18 @@ CREATE MATERIALIZED VIEW sales_by_day AS ... WITH NO DATA;
 
 В таком состоянии из него нельзя читать, пока не выполнен первый `REFRESH`.
 
-#### Обновление данных
+#### Обновление данных MATERIALIZED VIEW
 
 
 ```sql
 REFRESH MATERIALIZED VIEW sales_by_day;
 ```
 
-Важно: Postgres **не обновляет** matview автоматически. Нужно делать это самому: через cron, `pg_cron`, планировщик приложения или триггеры/внешние механизмы.
+> [!warning]
+> Postgres **не обновляет** matview автоматически. Нужно делать это самому: через cron, `pg_cron`, планировщик приложения или триггеры/внешние механизмы.
 
 Обычный `REFRESH` берёт блокировку **`ACCESS EXCLUSIVE`**: пока идёт обновление, читать из представления нельзя. Для тяжёлых запросов это может быть проблемой.
+
 
 #### REFRESH ... CONCURRENTLY
 
@@ -133,15 +135,15 @@ ALTER MATERIALIZED VIEW sales_by_day SET TABLESPACE fast_ssd;
 DROP MATERIALIZED VIEW sales_by_day;
 ```
 
+
 Посмотреть список и состояние: `pg_matviews` (поле `ispopulated` показывает, наполнено ли оно).
-
-
 
 ```sql
 SELECT schemaname, matviewname, ispopulated FROM pg_matviews;
 ```
 
 ### Сравнение
+
 
 | |VIEW|MATERIALIZED VIEW|
 |---|---|---|

@@ -36,13 +36,13 @@ VALUES (20, 'Table', 2);
 > [!note] **В INSERT можно использовать агрегатные функции**
 > Например (НЕЖЕЛАТЕЛЬНО ТАК ДЕЛАТЬ) заполнение PRIMARY KEY поля с помощью `MAX():`
 > ```sql
-> INSERT INTO Goods SELECT MAX(good_id) + 1, 'Table', 2 FROM Goods;
-> ```
-> ТАК МОЖНО ДЕЛАТЬ толко с SELECT:
-> ```sql
 > -- ошибка:
 > INSERT INTO Goods VALUES(MAX(good_id) + 1, 'Table', 2 );
 > -- aggregate functions are not allowed in VALUES
+> ```
+> ТАК МОЖНО ДЕЛАТЬ толко с SELECT:
+> ```sql
+> INSERT INTO Goods SELECT MAX(good_id) + 1, 'Table', 2 FROM Goods;
 > ```
 
 

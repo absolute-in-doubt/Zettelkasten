@@ -1,5 +1,6 @@
 
 
+[[Версии Java - Java Core]]
 
 ### Data Types:
 1. [[Primitive Data Types]]
@@ -32,11 +33,12 @@
 7. [[Map Interface]]
 8. [[SortedMap Interface]]
 
-ребят вы че
+
 ### Collection implementations
 1. [[LinkedList implementation - Java Core]]
 2. [[HashMap implementation - Java Core]]
-	 - [[ConcurrentHashMap - Java Core]]
+	- [[Anomalies while using HashMap concurrently - Multithreading]]
+	-  [[ConcurrentHashMap - Java Core]]
 	- [[Collections.synchronizedMap() vs ConcurrentHashMap - Java Core]]
 
 

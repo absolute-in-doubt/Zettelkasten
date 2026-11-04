@@ -23,13 +23,13 @@
 
 
 
-|     | Фамилия           | Грейд  | Компании                 | Лет опыта | Таргет                                   | Media            | Вышка | TG              |
-| --- | ----------------- | ------ | ------------------------ | --------- | ---------------------------------------- | ---------------- | ----- | --------------- |
-| 1.  | Конашов           | Senior | Raif+RSHB                | 4,3       | СНГ                                      | (hh.ru + чаты)   | Есть  | @Aintfallen     |
-| 2.  | Комичев           | Middle | CircleDevs               | 2,4       | СНГ (конверсия гавно - запросят военник) | hh.ru            | Есть  | @vestarden      |
-| 3.  | Коничев           | Middle | InPost                   | 2,8       | СНГ                                      | hh.ru + чаты     | Нет   | @Grimr0ck       |
-| 4.  | Канищев           | Junior | Innowise                 | 0,6       | СНГ                                      | rabota.by + чаты | Нет   | @FixMethodOrder |
-| 5.  | Java (Kanishchaw) | Senior | EPAM + Airwallex + ELEKS | 6+        |                                          |                  |       |                 |
+|     | Фамилия                                                  | Грейд  | Компании                 | Лет опыта | Таргет                                   | Media                                                | Вышка | TG              |
+| --- | -------------------------------------------------------- | ------ | ------------------------ | --------- | ---------------------------------------- | ---------------------------------------------------- | ----- | --------------- |
+| 1.  | Конашов                                                  | Senior | Raif+RSHB                | 4,3       | СНГ                                      | (hh.ru + чаты)                                       | Есть  | @Aintfallen     |
+| 2.  | Комичев (abandioned for applications, used for sourcing) | Middle | CircleDevs               | 2,4       | СНГ (конверсия гавно - запросят военник) | hh.ru                                                | Есть  | @vestarden      |
+| 3.  | Konishchaw                                               | Middle | InPost                   | 2,8       | СНГ                                      | sourcing via CircleDevs hh.ru -> direct apply + чаты | Нет   | @Grimr0ck       |
+| 4.  | Канищев                                                  | Junior | Innowise                 | 0,6       | СНГ                                      | rabota.by + чаты                                     | Нет   | @FixMethodOrder |
+| 5.  | Java (Kanishchaw)                                        | Senior | EPAM + Airwallex + ELEKS | 6+        |                                          |                                                      |       |                 |
 
 > [!note]
 > InPost - что я давал для рефок (Альфа, Клевер, Астон) - там написано, что вышка уже есть

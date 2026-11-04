@@ -12,10 +12,14 @@ Tags: [[Docker]] [[CI & CD]]
 #### 1. Подключение
 
 ```bash
-docker attach [OPTIONS] CONTAINER
+docker attach [OPTIONS] CONTAINER_NAME
 ```
 
+```bash
+docker exec -it CONTAINER_NAME <tool>
 
+docker exec -it psql spendingservice-postgres-1 psql -U myuser -d spending_service_db
+```
 
 ##### 2. Отключение (без остановки контейнера)
 

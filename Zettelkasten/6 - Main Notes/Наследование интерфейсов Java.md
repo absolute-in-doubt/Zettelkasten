@@ -141,6 +141,34 @@ class C extends A implements I {} // использует метод из A
 
 ```
 
+
+#### Конфликт между *абстрактным* суперклассом и интерфейсом
+
+
+```java
+interface Processor {
+    default void process() {
+        System.out.println("Interface implementation");
+    }
+}
+
+abstract class BaseProcessor {
+    public void process() {
+        System.out.println("Abstract class implementation");
+    }
+}
+```
+
+```java
+class MyProcessor extends BaseProcessor implements Processor {
+}
+```
+
+The abstract class implementation wins.
+
+~={orange}**Class methods take precedence over interface default methods.**=~
+
+
 ---
 
 ## 📌 Конфликты: разные возвращаемые типы

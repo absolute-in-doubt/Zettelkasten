@@ -5,7 +5,7 @@ Index: [[Spring]] [[Testing]]
 - [[JUnit with Spring]]
 
 - [[Виды test class-level аннотаций]]
-
+	- [[@SpringBootTest - Spring Test]]
 
 #### Integrational tests Controller -> DB
 

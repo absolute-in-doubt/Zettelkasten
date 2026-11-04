@@ -78,3 +78,4 @@ Tags: [[System Design]] [[Patterns]]
 ---
 ### References:
 
+- [[Cirquit Breaker implementation - Resilinece4j]]

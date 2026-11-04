@@ -230,6 +230,7 @@ A:
 | `TABLE`    | Отдельная таблица как "счётчик". Медленно, блокировки.                          | БД без sequence/identity. Избегать. ​ |
 <!--ID: 1773745478398-->
 
+##### Расскажи об изменениях языка Java между главными LTS версиями.
 
 Q: Расскажи об изменениях языка Java между главными LTS версиями.
 A:    
@@ -244,7 +245,7 @@ A:
 | **Java 5**          | 2004 | Generics, Enums, Autoboxing, Annotations, Varargs, For-each                                                                                                   |
 | **Java 6**          | 2006 | Scripting, Compiler API                                                                                                                                       |
 | **Java 7**          | 2011 | Try-with-resources, Switch String, Diamond operator                                                                                                           |
-| **Java 8** (LTS)    | 2014 | Lambda, Stream API, Optional, interface default methods, CompletableFuture, **java.time**: LocalDateTime, ZonedDateTime                                       |
+| **Java 8** (LTS)    | 2014 | Lambda, Stream API, Optional, **interface default & static methods**, CompletableFuture, **java.time**: LocalDateTime, ZonedDateTime                          |
 | **Java 11** (LTS)   | 2018 | Var keyword, **HTTP Client**, Launch single-file, модули (`module-info.java`), Epsilon GC                                                                     |
 | **Java 17** (LTS)   | 2021 | Sealed classes, Pattern matching (preview), Records (final), **smart switch** (который `return switch (day) { case MONDAY -> 1; }` ), G1 GC стал дефолтным GC |
 | **Java 21** (LTS)   | 2023 | Virtual Threads (Loom), Pattern matching switch, String templates (preview)                                                                                   |

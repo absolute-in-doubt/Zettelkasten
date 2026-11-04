@@ -6,7 +6,7 @@ Status:
 Tags: [[PostgreSQL DB]] [[Базы данных]]
 
 ---
-# Карта свободного пространства - PostgreSQL
+# Карта свободного пространства (FSM)
 
 
 Содержит информацию о всех свободных местах в файлах. 
@@ -14,8 +14,12 @@ Tags: [[PostgreSQL DB]] [[Базы данных]]
 
 ![[Pasted image 20260214173013.png]]
 
+Её обновляет AUTOVACUUM:
+	*After compacting a page and calculating the newly consolidated contiguous (лежащее радом очищенное свободное место) free space, autovacuum records that byte count in the table's Free Space Map. Future `INSERT` or `UPDATE` operations check the FSM to find existing pages with enough room before allocating new pages at the end of the file.*
 
-### Карта видимости
+
+
+### Карта видимости (VM)
 
 Индекс не знает изначально, видна ли запись, эта инфа лежит в Heap вместе с данными (`txmin`, `txmax`).
 

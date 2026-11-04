@@ -14,6 +14,14 @@ Tags: [[Java Core]] [[Interfaces Java]]
 > - всегда *неявно* static
 > - могут иметь любые acess modifiers 
 
+
+> [!example] **Java 8 & Java 9 changes:**
+> - Interface fields have always been `public static final`.
+>
+>- Java 8 introduced `default` and `static` methods.
+   > 
+>- Java 9 introduced `private` and `private static` methods.
+
 ### Методы
 
 - `abstract`~={orange} (по умолчанию, неявно `public abstract`)=~ — сигнатура без реализации.

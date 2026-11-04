@@ -37,8 +37,10 @@
 	- [[InBox, OutBox implementation - Patterns]]
 	- [[кейс @TransactionalEventListener for OutBox - Patterns]]
 5. [[SAGA - System Design Patterns]]
-6. [[CQRS - System Design Patterns]]
-7. [[Event Sourcing - System Design Patterns]]
+	- [[Preventing isolation anomaliew with SAGA - System Design Patterns]]
+6. [[2PC - System Design Patterns]]
+7. [[CQRS - System Design Patterns]]
+8. [[Event Sourcing - System Design Patterns]]
 
 
 ### Spring patterns

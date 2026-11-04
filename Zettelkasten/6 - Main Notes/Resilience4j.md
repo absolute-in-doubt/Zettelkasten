@@ -8,6 +8,8 @@ Index: [[Java+]] [[System Design]]
 - [[Cirquit Breaker implementation - Resilinece4j]]
 	- [[Cirquit Breaker - System Design Patterns]]
 
+- [[Bulkhead implementation - Resilience4j]]
+	- [[Bulkhead - System Design Patterns]]
 
 - [[Retry mechanism implementation - Resilience4j]]
 
@@ -30,8 +32,17 @@ Index: [[Java+]] [[System Design]]
 </dependency>
 <dependency>
 	<groupId>io.github.resilience4j</groupId>
-	<artifactId>resilience4j-spring-boot2</artifactId>
-	<version>1.5.0</version>
+	<artifactId>resilience4j-spring-boot3</artifactId>
+	<version>2.3.0</version>
+</dependency>
+
+
++ 
+  
+<dependency>
+	<groupId>io.github.resilience4j</groupId>
+	<artifactId>resilience4j-micrometer</artifactId>
+	<version>2.3.0</version>
 </dependency>
 ```
 

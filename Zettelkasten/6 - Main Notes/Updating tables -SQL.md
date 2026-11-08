@@ -11,7 +11,7 @@ Tags: [[SQL]]
 Общий синтаксис:
 ```sql
 ALTER TABLE table_name 
-[ADD [COLUMN column_name type [CONSTRAINTS]] | [CONSTRAINT constraint_name ...]] | 
+[ADD [COLUMN column_name type [CONSTRAINTS | DEFAULT expr]] | [CONSTRAINT constraint_name ...]] | 
 [DROP COLUMN column_name] | 
 [ALTER COLUMN column_name type SET [CONSTRAINTS]];
 ```
@@ -57,3 +57,4 @@ RENAME COLUMN old_column_name TO new_column_name;
 ---
 ### References:
 
+- [[Modifying tables - Oracle DB]]

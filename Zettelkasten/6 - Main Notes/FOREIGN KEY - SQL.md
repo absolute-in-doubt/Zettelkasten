@@ -65,6 +65,19 @@ CREATE TABLE fct_transactions (
 );
 ```
 
+```sql
+CREATE TABLE Users (
+    id INTEGER,
+    name VARCHAR(255) NOT NULL,
+    age INTEGER NOT NULL DEFAULT 18,
+    company INTEGER,
+    PRIMARY KEY (id),
+    CONSTRAINT user_company_fk FOREIGN KEY (company) REFERENCES Companies (id)
+    ON DELETE RESTRICT ON UPDATE CASCADE
+);
+```
+
+
 ---
 
 ### Каскадирование

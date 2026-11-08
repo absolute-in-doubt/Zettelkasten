@@ -28,13 +28,29 @@ Tags: [[SQL]]
 	
 	Одна или несколько колонок таблицы, которые ссылаются на PRIMARY KEY другой таблицы
 	
-- [[Sequences & SERIALs - SQL#SERIAL|SERIAL]] or [[Sequences & SERIALs - SQL#GENERATED ... AS IDENTITY|GENERATED ALWAYS AS IDENTITY]] 
+- [[Sequences & Автоинкремент - SQL#SERIAL|SERIAL]] or [[Sequences & Автоинкремент - SQL#GENERATED ... AS IDENTITY|GENERATED ALWAYS AS IDENTITY]] 
 	
 	делает поле автоинкрементным
 	
 - ~={cyan}UNIQUE=~
     
     Указывает, что значение этой колонки должно быть разным у всех строк таблицы
+	
+> [!warning]
+> Если на `UNIQUE` колонке не установлен `NOT NULL` - то ограничение допускает наличия множества строк с `NULL` в данной колонке. 
+>
+> "Считается, что NULL - неопределенное значение, а неопределенное значение не равно ничему. Тоесть `NULL != NULL`
+	
+```sql
+CREATE TABLE Users (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    age INTEGER NOT NULL DEFAULT 18,
+    CONSTRAINT user_name_uk UNIQUE(id)
+);
+```
+
+
     
 - ~={cyan}NOT NULL=~
     
@@ -68,9 +84,29 @@ CREATE TABLE Users (
 	);
 ```
 
+Пример добавления именованых ограничений на уровне столбца:
+```sql
+CREATE TABLE Employee (
+	employee_id INT PRIMARY KEY,
+	    first_name VARCHAR(50) NOT NULL,
+	    last_name VARCHAR(50) NOT NULL,
+		hire_date DATE NOT NULL CONSTRAINT chk_dates CHECK (hire_date > birth_date),
+	    birth_date DATE NOT NULL
+)
+```
+
+
+
 
 
 ## Adding and Removing Constraints
+
+> [!note]
+> Ограничения можно либо добавить, либо удалить, но не изменить. Исключение - `NOT NULL`. Его можно изменить через:
+>```sql
+>ALTER TABLE 
+>	MODIFY column_name TYPE NOT NULL;
+>```
 
 Constraints can be added not only when creating a table but also when modifying it:
 
@@ -131,6 +167,27 @@ ALTER TABLE Orders
 ALTER COLUMN status DROP DEFAULT;
 ```
 
+```SQL
+-- каскадное удаление всех подчиненных ограничений
+ALTER TABLE dept 
+	DROP CONSTRAINT chk_price CASCADE 
+```
+
+
+---
+### Disabling & Enabling constraints
+
+```sql
+ALTER TABLE emp
+	DISABLE CONSTRAINT emp_empno_pk CASCADE
+	
+	
+	
+ALTER TABLE emp
+	ENABLE CONSTRAINT emp_empno_pk;
+```
+
+
 ----
 #### [[Constraints -SQL - Flashcards|Link to flashcards]]
 
@@ -139,3 +196,4 @@ ALTER COLUMN status DROP DEFAULT;
 ---
 ### References:
 
+- [[Queries to system DBs - Orcacle DB]] - просмотр списка constraints по таблицам

@@ -3,7 +3,7 @@
 
 Status:
 
-Tags: [[PostgreSQL DB]] 
+Tags: [[SQL]] [[PostgreSQL DB]] 
 
 ---
 # Субтранзакции - PostgreSQL

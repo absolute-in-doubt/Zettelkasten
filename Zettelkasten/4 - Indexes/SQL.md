@@ -3,12 +3,15 @@
 
 1. [[SELECT - SQL]]
 	- [[WITH - SQL]]
+	- [[Подзапросы - SQL]] - ПОДЗАПРОСЫ
 2. [[Literals - SQL]]
 3. [[Built-in functions - SQL]]
 4. [[DISTINCT - SQL]]
 5. [[JOINs - SQL]]
+	- [[Non-equal JOINs - Oracle DB]]
+	- [[Self JOINs - SQL]]
 6. [[WHERE - SQL]]
-	- [[Basic Logical Operators - SQL]] 
+	- [[Basic Logical Operators - SQL]]  - NOT, AND, OR
 	- [[Other Logical Operators - SQL]]
 	- [[Regular expressions - SQL]]
 7. [[Sorting, ORDER BY operator - SQL]]
@@ -22,17 +25,18 @@
 11. [[Рекурсивные запросы - SQL]]
 
 [[Транзакции - PostgreSQL]]
+- [[Субтранзакции - SQL]]
 1. [[Pessimistic blocking - SQL]]
 2. [[Optimistic blocking - SQL]]
 
 #### Databases and tables
 
 1. [[Creating and deleting databases - SQL]]
-2. [[Creating and deleting tables - SQL]]
+2. [[Creating and deleting tables - SQL]] - CREATE TABLE
 	1. [[Updating tables -SQL]]
 3. [[INDEXes - SQL]]
 4. [[Column definition options (Constraints) - SQL]]
-	- [[Sequences & SERIALs - SQL]]
+	- [[Sequences & Автоинкремент - SQL]]
 	- [[PRIMARY KEY - SQL]]
 	- [[FOREIGN KEY - SQL]]
 	
@@ -54,6 +58,10 @@
 3. [[PostgreSQL - String data types]]  - ТИПЫ ДАННЫХ
 4. [[PostgreSQL - Numeric data types]] 
 5. [[PostgreSQL - other data types]]
+
+
+
+#### [[ORACLE DB|Oracle specifics]]
 
 
 ### Notables

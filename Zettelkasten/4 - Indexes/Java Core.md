@@ -20,6 +20,7 @@
 6. [[Enum - Java]]
 
 #### Collections:
+- [[Type erasure - Java Core]]
 1. [[Collection Interface]]
 2. [[Iterator]]
 3. [[Set Interface]]

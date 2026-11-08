@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "6 - Main Notes/2PC - System Design Patterns.md",
+                "file": "6 - Main Notes/FOREIGN KEY - SQL.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": true,
@@ -28,7 +28,7 @@
                 }
               },
               "icon": "lucide-file",
-              "title": "2PC - System Design Patterns"
+              "title": "FOREIGN KEY - SQL"
             }
           },
           {
@@ -37,7 +37,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "6 - Main Notes/JWT - System Design.md",
+                "file": "6 - Main Notes/Queries to system DBs - Orcacle DB.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": true,
@@ -52,31 +52,7 @@
                 }
               },
               "icon": "lucide-file",
-              "title": "JWT - System Design"
-            }
-          },
-          {
-            "id": "87f434a0e3e4dd17",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "4 - Indexes/Java Core.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": true,
-                "backlinkOpts": {
-                  "collapseAll": false,
-                  "extraContext": false,
-                  "sortOrder": "alphabetical",
-                  "showSearch": false,
-                  "searchQuery": "",
-                  "backlinkCollapsed": false,
-                  "unlinkedCollapsed": true
-                }
-              },
-              "icon": "lucide-file",
-              "title": "Java Core"
+              "title": "Queries to system DBs - Orcacle DB"
             }
           },
           {
@@ -109,7 +85,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "6 - Main Notes/Client-side participation in the group coordination - Kafka.md",
+                "file": "6 - Main Notes/LINQ - Csharp Core.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": true,
@@ -124,16 +100,16 @@
                 }
               },
               "icon": "lucide-file",
-              "title": "Client-side participation in the group coordination - Kafka"
+              "title": "LINQ - Csharp Core"
             }
           },
           {
-            "id": "3da279d62271ee1e",
+            "id": "6a4a1af9cd2493a4",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "3 - Tags/PostgreSQL DB.md",
+                "file": "6 - Main Notes/_.NET Collections- Csharp.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": true,
@@ -148,130 +124,11 @@
                 }
               },
               "icon": "lucide-file",
-              "title": "PostgreSQL DB"
-            }
-          },
-          {
-            "id": "0ae5dcc1dff78b6f",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "6 - Main Notes/Bulkhead implementation - Resilience4j.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": true,
-                "backlinkOpts": {
-                  "collapseAll": false,
-                  "extraContext": false,
-                  "sortOrder": "alphabetical",
-                  "showSearch": false,
-                  "searchQuery": "",
-                  "backlinkCollapsed": false,
-                  "unlinkedCollapsed": true
-                }
-              },
-              "icon": "lucide-file",
-              "title": "Bulkhead implementation - Resilience4j"
-            }
-          },
-          {
-            "id": "59b9740e6693748a",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "6 - Main Notes/ForkJoinPool.commonPool() configuration - Multithreading Java.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": true,
-                "backlinkOpts": {
-                  "collapseAll": false,
-                  "extraContext": false,
-                  "sortOrder": "alphabetical",
-                  "showSearch": false,
-                  "searchQuery": "",
-                  "backlinkCollapsed": false,
-                  "unlinkedCollapsed": true
-                }
-              },
-              "icon": "lucide-file",
-              "title": "ForkJoinPool.commonPool() configuration - Multithreading Java"
-            }
-          },
-          {
-            "id": "d0d72ea269c4f523",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "6 - Main Notes/Future vs CompletableFuture - Multithreading Java.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": true,
-                "backlinkOpts": {
-                  "collapseAll": false,
-                  "extraContext": false,
-                  "sortOrder": "alphabetical",
-                  "showSearch": false,
-                  "searchQuery": "",
-                  "backlinkCollapsed": false,
-                  "unlinkedCollapsed": true
-                }
-              },
-              "icon": "lucide-file",
-              "title": "Future vs CompletableFuture - Multithreading Java"
-            }
-          },
-          {
-            "id": "16d0f3f9bdd68eb7",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "6 - Main Notes/BPMN диаграмма.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": true,
-                "backlinkOpts": {
-                  "collapseAll": false,
-                  "extraContext": false,
-                  "sortOrder": "alphabetical",
-                  "showSearch": false,
-                  "searchQuery": "",
-                  "backlinkCollapsed": false,
-                  "unlinkedCollapsed": true
-                }
-              },
-              "icon": "lucide-file",
-              "title": "BPMN диаграмма"
-            }
-          },
-          {
-            "id": "1d6aaf76c827809f",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "6 - Main Notes/XPath & parsing - Frontend.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": true,
-                "backlinkOpts": {
-                  "collapseAll": false,
-                  "extraContext": false,
-                  "sortOrder": "alphabetical",
-                  "showSearch": false,
-                  "searchQuery": "",
-                  "backlinkCollapsed": false,
-                  "unlinkedCollapsed": true
-                }
-              },
-              "icon": "lucide-file",
-              "title": "XPath & parsing - Frontend"
+              "title": "_.NET Collections- Csharp"
             }
           }
-        ]
+        ],
+        "currentTab": 3
       }
     ],
     "direction": "vertical"
@@ -422,46 +279,46 @@
       "obsidian-to-anki-plugin:Obsidian_to_Anki - Scan Vault": false
     }
   },
-  "active": "952413f70622f4b1",
+  "active": "c636827793b16786",
   "lastOpenFiles": [
-    "4 - Indexes/System Design.md",
-    "4 - Indexes/General.md",
-    "6 - Main Notes/ВУ - General.md",
-    "6 - Main Notes/JWT - System Design.md",
-    "6 - Main Notes/ВУ - Legend.md",
-    "4 - Indexes/HR параша.md",
-    "6 - Main Notes/Bulkhead implementation - Resilience4j.md",
-    "6 - Main Notes/Project Loom (Virtual Threads) - Java.md",
-    "6 - Main Notes/Project Loom под капотом - Java.md",
-    "6 - Main Notes/ForkJoinPool.commonPool() configuration - Multithreading Java.md",
-    "3 - Tags/Multithreading.md",
-    "6 - Main Notes/ForkJoingPool - Multithreading Java.md",
-    "6 - Main Notes/Future vs CompletableFuture - Multithreading Java.md",
-    "4 - Indexes/Java+.md",
-    "6 - Main Notes/Interview fuck up questions.md",
-    "6 - Main Notes/Resilience4j.md",
-    "6 - Main Notes/Bulkhead - System Design Patterns.md",
-    "6 - Main Notes/Cirquit Breaker - System Design Patterns.md",
-    "6 - Main Notes/Giant flashcards on all topics.md",
+    "Pasted image 20261106160738.png",
+    "6 - Main Notes/_.NET Collections- Csharp.md",
+    "4 - Indexes/Csharp Core.md",
+    "6 - Main Notes/LINQ - Csharp Core.md",
+    "6 - Main Notes/Transactions - Oracle DB.md",
+    "3 - Tags/PostgreSQL DB.md",
+    "6 - Main Notes/Queries to system DBs - Orcacle DB.md",
+    "6 - Main Notes/ORACLE DB.md",
+    "6 - Main Notes/Управление пользователями и ролями - Oracle DB.md",
+    "6 - Main Notes/FOREIGN KEY - SQL.md",
+    "6 - Main Notes/Column definition options (Constraints) - SQL.md",
+    "6 - Main Notes/PRIMARY KEY - SQL.md",
+    "4 - Indexes/SQL.md",
+    "6 - Main Notes/Sequences & Автоинкремент - SQL.md",
+    "Pasted image 20261106140116.png",
+    "Pasted image 20261106135532.png",
+    "6 - Main Notes/INDEXes - SQL.md",
     "6 - Main Notes/Client-side participation in the group coordination - Kafka.md",
-    "Pasted image 20261030204119.png",
-    "3 - Tags/Kafka.md",
-    "6 - Main Notes/Ребалансировка - Kafka.md",
-    "Pasted image 20261030203724.png",
-    "6 - Main Notes/Kafka Group Membership Protocol.md",
-    "Pasted image 20261030203549.png",
-    "Pasted image 20261030203212.png",
-    "Pasted image 20261030202112.png",
-    "Pasted image 20261030201856.png",
-    "Pasted image 20261030201752.png",
-    "Pasted image 20261030201444.png",
-    "Pasted image 20261030195834.png",
-    "Pasted image 20261030195457.png",
-    "6 - Main Notes/Конфигурация Broker - Kafka.md",
-    "6 - Main Notes/Docker.md",
-    "6 - Main Notes/cgroups - Docker.md",
-    "7 - Work",
+    "6 - Main Notes/Bulkhead implementation - Resilience4j.md",
+    "6 - Main Notes/ForkJoinPool.commonPool() configuration - Multithreading Java.md",
+    "6 - Main Notes/Future vs CompletableFuture - Multithreading Java.md",
+    "6 - Main Notes/BPMN диаграмма.md",
+    "6 - Main Notes/XPath & parsing - Frontend.md",
+    "6 - Main Notes/Interface - Csharp.md",
+    "6 - Main Notes/SEQUENCE (local nuances) - Oracla DB.md",
+    "Pasted image 20261106124445.png",
+    "6 - Main Notes/Views - SQL.md",
+    "6 - Main Notes/VIEWs (local nuances)- Oracle DB.md",
+    "Pasted image 20261106111001.png",
+    "Pasted image 20261106110832.png",
+    "Pasted image 20261106105706.png",
+    "6 - Main Notes/Modifying tables - Oracle DB.md",
+    "Pasted image 20261106092009.png",
     "desktop.ini",
+    "Pasted image 20261105202352.png",
+    "Pasted image 20261105195209.png",
+    "2 - Source Materials/Pasted image 20261105195024.png",
+    "7 - Work",
     "2 - Source Materials/RSHB_Sber_resume.pdf",
     "RSHB_Sber_resume.pdf",
     "Message path through the TCP"

@@ -28,14 +28,43 @@ AS select_expression
 
 #### Пример:
 ```sql
-CREATE VIEW ViewUsers AS
+CREATE VIEW users_view AS
     SELECT id,
            name,
            CONCAT(SUBSTR(email, 1, 2), '****', RIGHT(email, 4)) AS email
-FROM Users;
+		FROM Users;
+```
+
+Выборка данных из него:
+
+```sql
+SELECT *
+	FROM users_view;
 ```
 
 
+Пример с указанием псевдонимов полей:
+
+```sql
+CREATE OR REPLACE VIEW users_view 
+	(user_id, username, email)
+AS
+    SELECT id,
+           name,
+           CONCAT(SUBSTR(email, 1, 2), '****', RIGHT(email, 4))
+		FROM Users;
+```
+
+
+> [!note]
+> subquery в `VIEW` не может содержать `ORDER BY` 
+
+
+
+![[Pasted image 20261106105706.png|633]]
+
+
+`WITH CHECK OPTION CONSTRAINT constraint_name` - например, если у нас `dept20_view`, где собраны только сотрудники одела 20 -> он запретит вставку и изменение сотрудников других отделов и как-то изменять *через данный view* можно будет только соьрудников отдела 20.
 
 
 ---
@@ -145,15 +174,15 @@ SELECT schemaname, matviewname, ispopulated FROM pg_matviews;
 ### Сравнение
 
 
-| |VIEW|MATERIALIZED VIEW|
-|---|---|---|
-|Хранит данные|нет|да|
-|Актуальность|всегда свежие|на момент последнего REFRESH|
-|Скорость чтения|как у исходного запроса|как у таблицы|
-|Индексы|нет|да|
-|Место на диске|нет|да|
-|Изменение данных через него|иногда возможно|нет|
-|Обновление|не нужно|вручную|
+|                             | VIEW                    | MATERIALIZED VIEW            |
+| --------------------------- | ----------------------- | ---------------------------- |
+| Хранит данные               | нет                     | да                           |
+| Актуальность                | всегда свежие           | на момент последнего REFRESH |
+| Скорость чтения             | как у исходного запроса | как у таблицы                |
+| Индексы                     | нет                     | да                           |
+| Место на диске              | нет                     | да                           |
+| Изменение данных через него | иногда возможно         | нет                          |
+| Обновление                  | не нужно                | вручную                      |
 
 ### Ограничения matview
 

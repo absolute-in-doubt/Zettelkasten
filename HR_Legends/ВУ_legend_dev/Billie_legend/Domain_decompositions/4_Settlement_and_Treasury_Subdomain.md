@@ -11,7 +11,7 @@
 ## 1. Subdomain Scope & Strategic Role
 
 The **Settlement & Treasury** subdomain manages the entire flow of funds within Billie:
-1. **Virtual IBAN (VIBAN) Generation & Routing:** Issuing dedicated, unique German/European Virtual IBANs (via partner banks such as Solarisbank, Deutsche Bank, BNP Paribas) per debtor and order.
+1. **Virtual IBAN (VIBAN) Generation & Routing:** Issuing dedicated, unique German/European Virtual IBANs (backed by banking and BaaS partners such as Raisin Bank, Solarisbank, and Deutsche Bank, supported by Billie's €200M/month refinancing facility led by VVRB, Raisin Bank, and Varengold Bank) per debtor and order.
 2. **Instant Merchant Payouts:** Immediately transferring gross order amounts to merchant bank accounts upon goods shipment (`order_shipped`), fulfilling Billie's core value proposition of eliminating merchant cash flow delays.
 3. **Automated Bank Statement Ingestion & Reconciliation:** Processing incoming SEPA credit transfers, ingesting Camt.053 / MT940 statements, and automatically matching payments against open invoices using VIBANs and fuzzy reference matching.
 4. **Misdirected Payment Handling:** Reconciling cases where buyers mistakenly pay merchants directly instead of Billie (`/confirm-payment`).
@@ -126,18 +126,17 @@ C4Container
 ### SUC-ST-04: Direct Payment Misdirection Confirmation
 * **Trigger:** Merchant receives payment directly from buyer and notifies Billie.
 * **Service Endpoint:** `POST /api/v2/invoices/{captureId}/confirm-payment`
-* **Payload Specification:**
+* **Official Request Payload Specification (Billie API v2):**
   ```json
-  // POST /api/v2/invoices/inv-03f74b37/confirm-payment
+  // POST /api/v2/invoices/{captureId}/confirm-payment
   {
-    "amount": { "gross": "2380.00", "currency": "EUR" },
-    "payment_date": "2026-11-01",
-    "payment_method": "bank_transfer"
+    "paid_amount": 2380.00
   }
   ```
+* **Success Response:** `HTTP 204 No Content`
 * **Service Responsibility:**
-  1. Validates that invoice is in `Late` or `New` status.
-  2. Reduces invoice `open_amount` by the declared amount.
+  1. Validates that `captureId` exists and invoice is in `Late` or `Open` (`New`) status.
+  2. Reduces invoice `open_amount` by `paid_amount`.
   3. Because the merchant already received the buyer's money (while Billie already paid the merchant upon shipment), the system creates an accounting receivable against the merchant:
      - Debits the merchant's settlement balance for the next payout batch.
   4. Publishes event `payment.reconciled` (stopping dunning immediately without penalty to the buyer).

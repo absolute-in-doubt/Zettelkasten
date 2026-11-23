@@ -16,6 +16,27 @@ Tags: [[ORACLE DB]] [[Базы данных]]
 - `LONG RAW` - необработанные двоичные данные длиной до 2 гигабайт
 
 
+`+` ещё
+
+- `BOOLEAN = {TRUE, FALSE, NULL}`
+
+- `BINARY_INTEGER`
+
+- `PLS_INTEGER` - быстрее чем `BINARY_INTEGER` и `NUMBER`
+
+---
+### Подтипы `NUMBER`
+
+- `INTEGER`
+
+- `POSITIVE`
+
+- `REAL`
+
+
+
+
+
 ----
 #### [[Типы данных - Oracle DB - Flashcards|Link to flashcards]]
 

@@ -26,6 +26,15 @@ All operations in this subdomain are implemented within a **single deployable mi
 6. **Postal Address Authority:** Provides verified registered office addresses (*ladungsfähige Anschrift*) for Dunning physical mail dispatch.
 7. **Legal Forms Catalog:** Serves the public dictionary of allowed legal forms (`GET /api/v2/legal-forms`).
 
+### 1.1. Architectural Distinction: Debtor Master Data vs. Merchant Master Data
+A core design boundary of the platform is that **Merchant data is strictly excluded from Debtor Master Data**:
+* **Debtors (B2B Buyers):** Debtors are unauthenticated external counterparties. During checkout or ERP order placement, their company name, registration number, address, and VAT ID are dynamically submitted. The `debtor-master-service` is an **Identity Resolution Engine** executing real-time registry queries, Lucene fuzzy deduplication, and sanctions screening. Debtors have no API accounts, no login credentials, and no platform agreements.
+* **Merchants (B2B Sellers):** Merchants are authenticated, contracted partners who sign commercial factoring agreements (*Factoringvertrag*) with Billie. Their data lives across dedicated bounded contexts:
+  * **IAM & Gateway (`iam_db` / Keycloak):** OAuth 2.0 Client credentials (`client_id`, `client_secret`), API scopes (`orders:write`), webhook endpoint URLs, and HMAC secret keys.
+  * **Settlement & Treasury (`treasury_ledger`):** Merchant payout bank accounts (SEPA IBAN/BIC), payout batching rules, and reserve balances.
+  * **Risk Decisioning (`MerchantPricingAgreement`):** Negotiated factoring discount fees (*Disagio* %), permitted payment tenors (14–120 days), and credit exposure caps.
+  * **Commercial Operations:** Legal KYB on merchant directors, signed factoring contracts, and refinancing bank pool assignments (VVRB, Raisin Bank, Varengold Bank).
+
 ---
 
 ## 2. C4 Service-Level Architecture Diagram (Container Level)

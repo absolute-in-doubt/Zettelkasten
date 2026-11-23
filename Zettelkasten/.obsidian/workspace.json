@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "6 - Main Notes/FOREIGN KEY - SQL.md",
+                "file": "6 - Main Notes/Взаимодействие BA и SA - Flashcards.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": true,
@@ -28,7 +28,31 @@
                 }
               },
               "icon": "lucide-file",
-              "title": "FOREIGN KEY - SQL"
+              "title": "Взаимодействие BA и SA - Flashcards"
+            }
+          },
+          {
+            "id": "8b3fa2b65902cb0c",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "6 - Main Notes/NVL & COALESCE - Oracle DB.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": true,
+                "backlinkOpts": {
+                  "collapseAll": false,
+                  "extraContext": false,
+                  "sortOrder": "alphabetical",
+                  "showSearch": false,
+                  "searchQuery": "",
+                  "backlinkCollapsed": false,
+                  "unlinkedCollapsed": true
+                }
+              },
+              "icon": "lucide-file",
+              "title": "NVL & COALESCE - Oracle DB"
             }
           },
           {
@@ -37,7 +61,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "6 - Main Notes/Queries to system DBs - Orcacle DB.md",
+                "file": "6 - Main Notes/Волчистость - HR параша.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": true,
@@ -52,7 +76,19 @@
                 }
               },
               "icon": "lucide-file",
-              "title": "Queries to system DBs - Orcacle DB"
+              "title": "Волчистость - HR параша"
+            }
+          },
+          {
+            "id": "824141f7f000af97",
+            "type": "leaf",
+            "state": {
+              "type": "release-notes",
+              "state": {
+                "currentVersion": "1.15.1"
+              },
+              "icon": "lucide-book-up",
+              "title": "Release Notes 1.15.1"
             }
           },
           {
@@ -61,7 +97,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "3 - Tags/PostgreSQL DB.md",
+                "file": "6 - Main Notes/HTTP 3 - Networks.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": true,
@@ -76,7 +112,7 @@
                 }
               },
               "icon": "lucide-file",
-              "title": "PostgreSQL DB"
+              "title": "HTTP 3 - Networks"
             }
           },
           {
@@ -85,7 +121,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "6 - Main Notes/LINQ - Csharp Core.md",
+                "file": "6 - Main Notes/РСХБ + Сбер - Resume.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": true,
@@ -100,7 +136,31 @@
                 }
               },
               "icon": "lucide-file",
-              "title": "LINQ - Csharp Core"
+              "title": "РСХБ + Сбер - Resume"
+            }
+          },
+          {
+            "id": "7ee7b9329944c3f0",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "6 - Main Notes/Компоненты - Kubernetes.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": true,
+                "backlinkOpts": {
+                  "collapseAll": false,
+                  "extraContext": false,
+                  "sortOrder": "alphabetical",
+                  "showSearch": false,
+                  "searchQuery": "",
+                  "backlinkCollapsed": false,
+                  "unlinkedCollapsed": true
+                }
+              },
+              "icon": "lucide-file",
+              "title": "Компоненты - Kubernetes"
             }
           },
           {
@@ -109,7 +169,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "6 - Main Notes/_.NET Collections- Csharp.md",
+                "file": "6 - Main Notes/Балансировка нагрузки + Sticky-маршрутизация на API Getaway.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": true,
@@ -124,11 +184,10 @@
                 }
               },
               "icon": "lucide-file",
-              "title": "_.NET Collections- Csharp"
+              "title": "Балансировка нагрузки + Sticky-маршрутизация на API Getaway"
             }
           }
-        ],
-        "currentTab": 3
+        ]
       }
     ],
     "direction": "vertical"
@@ -187,7 +246,8 @@
       }
     ],
     "direction": "horizontal",
-    "width": 200
+    "width": 200,
+    "collapsed": true
   },
   "right": {
     "id": "7fe10d33a2dbb90c",
@@ -279,45 +339,45 @@
       "obsidian-to-anki-plugin:Obsidian_to_Anki - Scan Vault": false
     }
   },
-  "active": "c636827793b16786",
+  "active": "952413f70622f4b1",
   "lastOpenFiles": [
-    "Pasted image 20261106160738.png",
-    "6 - Main Notes/_.NET Collections- Csharp.md",
-    "4 - Indexes/Csharp Core.md",
-    "6 - Main Notes/LINQ - Csharp Core.md",
-    "6 - Main Notes/Transactions - Oracle DB.md",
-    "3 - Tags/PostgreSQL DB.md",
-    "6 - Main Notes/Queries to system DBs - Orcacle DB.md",
+    "6 - Main Notes/Взаимодействие BA и SA.md",
+    "6 - Main Notes/Взаимодействие BA и SA - Flashcards.md",
+    "4 - Indexes/SA & BA.md",
+    "6 - Main Notes/Документ архитектурного проекта.md",
+    "6 - Main Notes/Системный подход при разборе задачи - SA.md",
+    "6 - Main Notes/Системный подход при разборе задачи - SA - Flashcards.md",
+    "6 - Main Notes/Компоненты Бизнес Анализа - SA & BA.md",
+    "6 - Main Notes/NVL & COALESCE - Oracle DB.md",
     "6 - Main Notes/ORACLE DB.md",
-    "6 - Main Notes/Управление пользователями и ролями - Oracle DB.md",
-    "6 - Main Notes/FOREIGN KEY - SQL.md",
-    "6 - Main Notes/Column definition options (Constraints) - SQL.md",
-    "6 - Main Notes/PRIMARY KEY - SQL.md",
+    "6 - Main Notes/Преобразование типов (явное & неявное) - Oracle DB.md",
+    "6 - Main Notes/Числовые функции - Oracle DB.md",
     "4 - Indexes/SQL.md",
-    "6 - Main Notes/Sequences & Автоинкремент - SQL.md",
-    "Pasted image 20261106140116.png",
-    "Pasted image 20261106135532.png",
-    "6 - Main Notes/INDEXes - SQL.md",
-    "6 - Main Notes/Client-side participation in the group coordination - Kafka.md",
-    "6 - Main Notes/Bulkhead implementation - Resilience4j.md",
-    "6 - Main Notes/ForkJoinPool.commonPool() configuration - Multithreading Java.md",
-    "6 - Main Notes/Future vs CompletableFuture - Multithreading Java.md",
-    "6 - Main Notes/BPMN диаграмма.md",
-    "6 - Main Notes/XPath & parsing - Frontend.md",
-    "6 - Main Notes/Interface - Csharp.md",
-    "6 - Main Notes/SEQUENCE (local nuances) - Oracla DB.md",
-    "Pasted image 20261106124445.png",
-    "6 - Main Notes/Views - SQL.md",
-    "6 - Main Notes/VIEWs (local nuances)- Oracle DB.md",
-    "Pasted image 20261106111001.png",
-    "Pasted image 20261106110832.png",
-    "Pasted image 20261106105706.png",
-    "6 - Main Notes/Modifying tables - Oracle DB.md",
-    "Pasted image 20261106092009.png",
+    "6 - Main Notes/Запросы к иерархии - Oracle DB.md",
+    "6 - Main Notes/Аналитические функции - Oracle DB.md",
+    "4 - Indexes/Экономика.md",
+    "6 - Main Notes/Базы данных.md",
+    "4 - Indexes/Java+.md",
+    "6 - Main Notes/HTTP 3 - Networks.md",
+    "3 - Tags/Networks.md",
+    "6 - Main Notes/Переменные PLSQL - Oracle DB.md",
+    "6 - Main Notes/Волчистость - HR параша.md",
+    "4 - Indexes/HR параша.md",
+    "6 - Main Notes/BrandNew (РСХБ + СБЕР) - Legend.md",
+    "6 - Main Notes/РСХБ + Сбер - Resume.md",
+    "6 - Main Notes/CircleDevs_2 - GPE - Legend.md",
+    "6 - Main Notes/CircleDevs - GPE - Resume.md",
     "desktop.ini",
-    "Pasted image 20261105202352.png",
-    "Pasted image 20261105195209.png",
-    "2 - Source Materials/Pasted image 20261105195024.png",
+    "Pasted image 20261111170757.png",
+    "Pasted image 20261111170421.png",
+    "Pasted image 20261110141704.png",
+    "Pasted image 20261110135953.png",
+    "Pasted image 20261110114727.png",
+    "Pasted image 20261110114507.png",
+    "Pasted image 20261110113318.png",
+    "Pasted image 20261110112610.png",
+    "Pasted image 20261110105838.png",
+    "Pasted image 20261110104719.png",
     "7 - Work",
     "2 - Source Materials/RSHB_Sber_resume.pdf",
     "RSHB_Sber_resume.pdf",

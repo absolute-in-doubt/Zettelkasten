@@ -7,7 +7,7 @@
 
 ![[Pasted image 20261104195518 2.png|375]]
 
-- [[Enums - Csharp]]
+- [[Enums - Csharp 1]]
 - [[Structs - Csharp]]
 
 - [[Class - Csharp]]

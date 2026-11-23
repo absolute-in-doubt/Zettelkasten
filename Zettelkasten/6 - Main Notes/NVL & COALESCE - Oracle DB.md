@@ -32,6 +32,9 @@ SELECT NVL(emp_bonus, expensive_function(emp_id)) FROM employees;
 SELECT COALESCE(emp_bonus, expensive_function(emp_id)) FROM employees;
 ```
 
+`COALESCE` принимает **один или более аргументов** (обычно два и более) и возвращает **первое не-`NULL` выражение** слева направо. Если все аргументы равны `NULL`, функция вернет `NULL`.
+
+
 
 `+` **Argument Capacity**
 

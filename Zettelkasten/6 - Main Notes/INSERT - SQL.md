@@ -15,6 +15,14 @@ INSERT INTO table_name [(table_field, ...)]
 VALUES (value_of_table_field, ...) | SELECT table_field, ... FROM table_name ...
 ```
 
+```sql
+INSERT INTO table_name (column1, column2, column3)
+VALUES 
+    (val1_1, val1_2, val1_3),
+    (val2_1, val2_2, val2_3),
+    (val3_1, val3_2, val3_3);
+```
+
 Можно и через `VALUES` и через `SELECT`.
 
 Пример с `SELECT` для наглядности:

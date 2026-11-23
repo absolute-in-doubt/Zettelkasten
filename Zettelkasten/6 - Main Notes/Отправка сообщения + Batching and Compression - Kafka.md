@@ -58,10 +58,10 @@ Tags: [[Kafka]]
 2. Сериализует сообщение (byte array, json, protobuf)
 3. Определяет, в какую партицию будет отправлять сообщения.
    Алгоритмы для выбора партиции:
-	-  Explicit partition
-	- Roud-robin
-	- Key-defined
-	- Sticky partitioner
+	- **Explicit partition** - явно укажем номер партиции на стороне Producer  
+	- **Batched-Round-robin** - (*default*) - отправляет сообщение в партицию, в которой меньше всего сообщений (постоянно запрашивает consumer lag и при необходимости фактической отправки - flushes messages batch to the one that has the lowest consumer lag)
+	- **Key-defined**
+	- **Sticky partitioner**
 4. Сжатие данных
    Алгоритмы сжатия (compression.codec):
 	   - none

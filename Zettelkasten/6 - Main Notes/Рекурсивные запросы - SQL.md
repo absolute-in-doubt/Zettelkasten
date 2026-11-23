@@ -119,3 +119,4 @@ ORDER BY depth, id;
 ---
 ### References:
 
+- [[Запросы к иерархии - Oracle DB]]

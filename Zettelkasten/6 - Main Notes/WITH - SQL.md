@@ -46,6 +46,42 @@ WHERE age > 18;
 **Senior nuance:** не стоит автоматически считать CTE оптимизационным преимуществом — иногда он улучшает читаемость, но материализация или особенности оптимизации могут ухудшить performance.
 
 
+```sql
+WITH 
+    -- 1. First CTE: Filter currency dimensions
+    active_currencies AS (
+        SELECT id, dimcode, name
+        FROM DIMENSION
+        WHERE dimtype_code = 'CURRENCY'
+          AND status = 'ACTIVE'
+    ),
+    
+    -- 2. Second CTE: References the first CTE and uses a window function
+    ranked_rates AS (
+        SELECT 
+            c.dimcode AS currency_code,
+            c.name AS currency_name,
+            a.value,
+            a.dateattr,
+            ROW_NUMBER() OVER (
+                PARTITION BY c.dimcode 
+                ORDER BY a.dateattr DESC
+            ) AS rn
+        FROM active_currencies c
+        JOIN attribute a ON c.id = a.dimension_id
+        WHERE a.attrtype_code = 'RATEBUY'
+    )
+
+-- 3. Final Main SELECT: Pulls the final results from the second CTE
+SELECT 
+    currency_code AS "Currency shortname",
+    currency_name AS "Currency name",
+    value AS "Latest Buy Rate",
+    dateattr AS "Rate Date"
+FROM ranked_rates
+WHERE rn = 1
+ORDER BY currency_code;
+```
 
 
 

@@ -25,6 +25,23 @@ DECODE( expression,
 ![[Pasted image 20261104154835.png|584]]
 
 
+----
+### `CASE WHEN`
+
+Для любых условий неравенства (`>`, `<`, `<=`, `>=`, `BETWEEN` и т.д.) в SQL всегда используется конструкция **`CASE`**. Она намного понятнее для чтения и не требует искусственных обходных путей:
+
+SQL
+
+```sql
+SELECT 
+    CASE 
+        WHEN my_field > 0 THEN 'Больше нуля'
+        WHEN my_field = 0 THEN 'Равно нулю'
+        ELSE 'Меньше нуля'
+    END AS result
+FROM dual;
+```
+
 
 ----
 #### [[DECODE - Oracle DB - Flashcards|Link to flashcards]]

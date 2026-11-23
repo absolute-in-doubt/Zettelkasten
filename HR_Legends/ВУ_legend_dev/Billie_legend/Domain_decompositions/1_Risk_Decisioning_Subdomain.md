@@ -50,7 +50,7 @@ C4Container
         ContainerDb(risk_cache, "Risk Cache", "Redis 7", "Atomic debtor exposure counters, bureau report cache (24h TTL)")
     }
 
-    Rel(order_service, risk_service, "1. Synchronous scoring request (debtor_id, amount)", "gRPC / Internal REST (SLA p95 < 800ms)")
+    Rel(order_service, risk_service, "1. Synchronous scoring request (POST /internal/v1/risk/evaluate)", "Internal REST (Connect: 100ms, Read: 800ms, Fallback: WAITING)")
     Rel(risk_service, debtor_master_service, "2. Fetches verified company profile (legal form, age)", "Internal REST / Cache")
     
     Rel(risk_service, bureau_ext, "3. Queries external bureau (in-process client with Circuit Breaker)", "HTTPS / JSON")
@@ -71,7 +71,7 @@ C4Container
 ### 3.1. Inbound Channels
 | Channel Type | Protocol / Technology | Sender Domain | Purpose / Payload | SLA / Performance Target |
 | :--- | :--- | :--- | :--- | :--- |
-| **Sync API** | gRPC / Internal REST (`POST /internal/v1/risk/evaluate`) | Order & Capture Subdomain | Synchronous scoring during checkout: `debtor_id`, merchant ID, basket amount, payment term. | p95 < 800 ms, p99 < 1200 ms |
+| **Sync API** | Internal REST (`POST /internal/v1/risk/evaluate`) | Order & Capture Subdomain | Synchronous scoring & dynamic pricing during checkout. Timeouts: Connect 100 ms, Read 800 ms, Circuit Breaker 1200 ms with fallback to `waiting`. (gRPC reserved for future optimization). | p95 < 800 ms, p99 < 1200 ms |
 | **Sync API** | Internal REST (`GET /internal/v1/debtors/{debtorId}/risk-profile`) | Order / Back-Office | Retrieves credit limit, current exposure, risk rating, and blacklist status. | p95 < 50 ms (Redis cached) |
 | **Sync API** | Internal REST (`POST /internal/v1/risk/reviews/{id}/decision`) | Back-Office (Underwriters) | Manual review approval/rejection (`order_approved` / `order_declined`). | Human operator SLA (< 2 hours) |
 | **Async Topic** | Kafka Topic: `payment-events` | Settlement & Treasury | Event `payment.reconciled`: restores debtor available credit limit in real time. | Near-real-time (< 2 seconds) |
@@ -79,16 +79,16 @@ C4Container
 | **Async Topic** | Kafka Topic: `debtor-master-events` | Debtor Master Data | Event `debtor.sanction_flagged`: freezes debtor line if newly sanctioned in batch check. | Immediate (< 1 second) |
 
 ### 3.2. Intra-Subdomain Channels (Java Service <-> Python ML Service)
-| Channel Type | Protocol / Technology | Sender / Receiver | Purpose / Payload | SLA / Performance Target |
-| :--- | :--- | :--- | :--- | :--- |
-| **Internal gRPC** | HTTP/2 Protobuf (`CreditScoringService/PredictDefault`) | Risk Decisioning Service -> Risk ML Scoring Service | Transmits compiled feature vector (35+ dimensions); returns Probability of Default (`pd_score`) and model version. | p95 < 4 ms, p99 < 10 ms |
+| Channel Type      | Protocol / Technology                                   | Sender / Receiver                                   | Purpose / Payload                                                                                                  | SLA / Performance Target |
+| :---------------- | :------------------------------------------------------ | :-------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------- | :----------------------- |
+| **Internal gRPC** | HTTP/2 Protobuf (`CreditScoringService/PredictDefault`) | Risk Decisioning Service -> Risk ML Scoring Service | Transmits compiled feature vector (35+ dimensions); returns Probability of Default (`pd_score`) and model version. | p95 < 4 ms, p99 < 10 ms  |
 
 ### 3.3. Outbound Channels
-| Channel Type | Protocol / Technology | Receiver Domain | Purpose / Payload | Guarantee |
-| :--- | :--- | :--- | :--- | :--- |
-| **Sync Client** | In-process HTTPS / REST | External Credit Bureaus | Queries Creditreform, Dun & Bradstreet, Schufa APIs. | Resilience4j circuit breaker (400ms timeout) |
-| **Sync Client** | Internal REST / Cache | Debtor Master Data Domain | Resolves verified company structure and incorporation date. | In-memory / cached |
-| **Async Topic** | Kafka Topic: `risk-events` | Order Subdomain, Treasury Subdomain | Event `risk.score_evaluated`, `debtor.credit_limit_updated`, `debtor.blacklisted`. | At-least-once (Transactional Outbox) |
+| Channel Type    | Protocol / Technology      | Receiver Domain                     | Purpose / Payload                                                                  | Guarantee                                    |
+| :-------------- | :------------------------- | :---------------------------------- | :--------------------------------------------------------------------------------- | :------------------------------------------- |
+| **Sync Client** | In-process HTTPS / REST    | External Credit Bureaus             | Queries Creditreform, Dun & Bradstreet, Schufa APIs.                               | Resilience4j circuit breaker (400ms timeout) |
+| **Sync Client** | Internal REST / Cache      | Debtor Master Data Domain           | Resolves verified company structure and incorporation date.                        | In-memory / cached                           |
+| **Async Topic** | Kafka Topic: `risk-events` | Order Subdomain, Treasury Subdomain | Event `risk.score_evaluated`, `debtor.credit_limit_updated`, `debtor.blacklisted`. | At-least-once (Transactional Outbox)         |
 
 ---
 
@@ -263,8 +263,19 @@ classDiagram
    * The `Risk Decisioning Service` (Java) scales based on HTTP/gRPC connection pools and database throughput.
 2. **Zero-Downtime Model Hot-Swapping (Shadow Scoring):**
    * Data Scientists can deploy new model iterations (e.g. `catboost_v2.5`) alongside active models. The Java service can duplicate feature vectors to run **Shadow Scoring** (evaluating model accuracy on live traffic without impacting real buyer approvals) before cutting over traffic.
-3. **Strict Latency Budget (<800 ms):**
-   * In-process bureau lookup: 400 ms timeout.
-   * Redis exposure query: < 5 ms.
-   * gRPC ML inference: < 4 ms.
-   * Total scoring p95 latency is preserved at ~420 ms.
+3. **Internal Call Timeouts & Latency Budgets (HTTP REST Boundary):**
+   * **Order-to-Risk Client Timeout (Spring WebClient / RestTemplate):**
+     * Connection Timeout: `100 ms`
+     * Read/Socket Timeout: `800 ms` (target SLA)
+     * Hard Fallback Ceiling: `1200 ms` (Resilience4j Circuit Breaker threshold)
+     * Fallback Behavior: On timeout or 5xx error, the transaction is gracefully transitioned to **`WAITING`** (triggering `order_waiting` webhook for asynchronous 4-eyes manual review), preventing checkout abandonment while strictly protecting Billie from un-scored default risk.
+   * **In-Process Bureau Timeout (Creditreform / D&B REST):**
+     * Connection Timeout: `100 ms`
+     * Read Timeout: `400 ms` (Resilience4j Circuit Breaker threshold). If exceeded, falls back to Redis 24h cache or degraded feature vector scoring.
+   * **Debtor Master Data Lookup Timeout (`GET /internal/v1/debtors/{id}`):**
+     * Connection Timeout: `50 ms`, Read Timeout: `200 ms`.
+   * **Redis Exposure Check:**
+     * Command Timeout: `10 ms` (Atomic Lua execution).
+   * **Intra-Subdomain ML Worker (Risk Decisioning -> Risk ML Scoring via gRPC):**
+     * Deadline: `15 ms` (actual inference runtime < 4 ms).
+   * *Future Protocol Evolution:* HTTP REST is chosen for the current baseline; migration to gRPC for service-to-service communication between Order and Risk can be introduced later without changing domain interfaces.

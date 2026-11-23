@@ -19,10 +19,11 @@
 	-  [[Aggregate Functions - SQL]]
 	-  [[Operator HAVING - SQL]]
 9. [[Порядок выполнения SQL запроса]]
-10. [[Views - SQL]]
-
+10. [[UNION, UNION ALL & EXCEPT, EXCEPT ALL - SQL]]
 
 11. [[Рекурсивные запросы - SQL]]
+
+
 
 [[Транзакции - PostgreSQL]]
 - [[Субтранзакции - SQL]]
@@ -39,7 +40,10 @@
 	- [[Sequences & Автоинкремент - SQL]]
 	- [[PRIMARY KEY - SQL]]
 	- [[FOREIGN KEY - SQL]]
-	
+5. [[Views - SQL]]
+
+
+**DML:**
 - [[INSERT - SQL]]
 	- [[UPSERT - SQL]]
 - [[UPDATE - SQL]]

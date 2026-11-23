@@ -57,6 +57,13 @@ TO_CHAR(hire_date, 'MM/YY')
 ![[Pasted image 20261104152818.png|538]]
 
 
+```sql
+SELECT TO_NUMBER(val DEFAULT 0 ON CONVERSION ERROR) AS num_val
+  FROM my_table;
+```
+
+
+
 ##### `TO_DATE`
 
 Помогает, если нужно для сравнения использовать дату, а она у нас не в том формате в виде строки.

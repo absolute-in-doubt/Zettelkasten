@@ -32,7 +32,7 @@ C4Container
 
     Container_Boundary(gateway_subdomain, "Gateway & IAM Bounded Context") {
         Component(edge_gateway, "Edge API Gateway", "Spring Cloud Gateway / Netty", "Reverse proxy, rate limiter, routing")
-        Component(auth_server, "OAuth 2.0 Auth Server", "Spring Authorization Server", "Client credentials & JWT token issuer")
+        Component(auth_server, "IAM & Authorization Server", "Keycloak / Quarkus", "OAuth 2.0 Client Credentials, JWKS issuer, RFC 7009 revocation out of the box")
         Component(webhook_dispatcher, "Outbound Webhook Dispatcher", "Kotlin / Spring Boot", "Kafka event consumer & HTTP dispatcher")
         Component(webhook_retry_mgr, "Webhook Retry & Dead-Letter Queue", "Java 17 / Kafka", "Exponential backoff retry scheduler")
         ComponentDb(iam_db, "IAM & Gateway Store", "PostgreSQL", "Merchant credentials, scopes, webhook subscriptions")
@@ -60,14 +60,14 @@ C4Container
 ### 3.1. Inbound Channels
 | Channel Type | Protocol / Technology | Sender Domain | Purpose / Payload |
 | :--- | :--- | :--- | :--- |
-| **Public HTTPS** | REST (`POST /api/v2/oauth/token`) | External: Merchants / Partners | OAuth 2.0 token request (`grant_type=client_credentials`, `client_id`, `client_secret`). |
+| **Public HTTPS** | REST (`POST /api/v2/oauth/token`) | External: Merchants / Partners | OAuth 2.0 token request (`grant_type=client_credentials`, `client_id`, `client_secret`) proxied to Keycloak. |
 | **Public HTTPS** | REST (`GET /api/v2/oauth/authorization`) | External: Merchants / Partners | Token introspection & scope validation. |
-| **Public HTTPS** | REST (`POST /api/v2/oauth/token/revoke`) | External: Merchants / Partners | Immediately revokes active access token. |
+| **Non-Public Admin** | REST (`POST /internal/v1/oauth/token/revoke`) | Internal: Operations / Security Portal | Non-public endpoint triggering Keycloak RFC 7009 token revocation (`/protocol/openid-connect/revoke`). |
 | **Public HTTPS** | REST (`paella.billie.io/api/v2/*`) | External: Merchants / Partners | All public endpoints for orders, checkouts, captures, credit notes. |
 | **Async Topic** | Kafka Topic: `order-events` | Order & Capture Subdomain | `order.created`, `order.shipped`, `order.cancelled`, `order.waiting`, `order.paid_out`. |
 | **Async Topic** | Kafka Topic: `invoice-events` | Order & Capture Subdomain | `invoice.created`, `invoice.paid_out`, `invoice.late`. |
-| **Async Topic** | Kafka Topic: `dunning-events` | Dunning & Collections | `dunning`, `promise_to_pay`, `instalment_plan`, `dispute`, `dunning_paused`, `dca`. |
-| **Async Topic** | Kafka Topic: `payment-events` | Settlement & Treasury | `payment`, `clawback`. |
+| **Async Topic** | Kafka Topic: `dunning-events` | Dunning & Collections | Internal domain events (`dunning.started`, `dunning.stage_advanced`, `dunning.paused`, `dunning.resumed`, `dca.escalated`, `claim.settled`, `claim.written_off`) mapped to outbound webhook events (`dunning`, `promise_to_pay`, `instalment_plan`, `dispute`, `dunning_paused`, `dca`, `closed`, `archived`). |
+| **Async Topic** | Kafka Topic: `payment-events` | Settlement & Treasury | Internal domain events (`payment.reconciled`, `payment.clawback`) mapped to outbound webhook events (`payment`, `clawback`). |
 
 ### 3.2. Outbound Channels
 | Channel Type | Protocol / Technology | Receiver Domain | Purpose / Payload | Guarantee |
@@ -81,13 +81,14 @@ C4Container
 
 ### SUC-IG-01: OAuth 2.0 Client Credentials Token Generation
 * **Service Endpoint:** `POST /api/v2/oauth/token`
-* **Request Format:** `application/x-www-form-urlencoded` or JSON:
-  `grant_type=client_credentials&client_id={id}&client_secret={secret}`
+* **Request Format:** JSON (or `application/x-www-form-urlencoded`):
+  `{"grant_type": "client_credentials", "client_id": "{uuid}", "client_secret": "{secret}"}`
 * **Service Responsibility:**
-  1. Authenticates merchant credentials against bcrypt hash in `iam_db`.
-  2. Issues RS256-signed JWT access token:
+  1. Edge Gateway forwards the authentication request to **Keycloak** (running in the Kubernetes cluster with dedicated PostgreSQL backing).
+  2. Keycloak validates the merchant client credentials against its encrypted database.
+  3. Keycloak issues an RS256-signed JWT access token:
      - `iss`: `https://paella.billie.io`
-     - `sub`: merchant UUID
+     - `sub`: merchant client UUID
      - `exp`: 8 hours (28,800 seconds)
      - `scope`: `orders:read orders:write captures:write webhooks:manage`
 * **Response:**
@@ -104,16 +105,18 @@ C4Container
 * **Service Endpoint:** `GET /api/v2/oauth/authorization`
 * **Headers:** `Authorization: Bearer {token}`
 * **Service Responsibility:**
-  1. Validates cryptographic signature using in-memory RSA public key.
-  2. Checks Redis token revocation blacklist (`token:revoked:{jti}`).
+  1. Validates cryptographic signature using cached Keycloak JWKS public keys (`/protocol/openid-connect/certs`).
+  2. Verifies token expiry and tenant scopes.
   3. Returns `200 OK` with `client_id`, `user_id`, and granted permissions.
 
-### SUC-IG-03: Access Token Revocation
-* **Service Endpoint:** `POST /api/v2/oauth/token/revoke`
+### SUC-IG-03: Access Token Revocation (*Non-Public / Internal Admin*)
+* **Service Endpoint:** `POST /internal/v1/oauth/token/revoke`
+* **Classification:** **Non-Public / Administrative Only** (Billie's public API does not expose token revocation; external tokens expire after 8 hours or trigger 401s. This internal endpoint is used exclusively by Billie Security & Operations to instantly revoke compromised merchant credentials).
 * **Service Responsibility:**
-  1. Extracts token ID (`jti`) from authorization header.
-  2. Stores `jti` in Redis blacklist with TTL equal to remaining token lifetime.
-  3. Returns `204 No Content`. Subsequent calls with this token will be rejected immediately with `401 Unauthorized`.
+  1. Billie Back-Office submits merchant client ID and token.
+  2. Edge Gateway dispatches to Keycloak's native RFC 7009 revocation endpoint (`POST /realms/{realm}/protocol/openid-connect/revoke`).
+  3. Keycloak marks the token/session revoked out of the box, immediately invalidating subsequent API calls with `401 Unauthorized`.
+  4. Returns `204 No Content`.
 
 ### SUC-IG-04: API Request Routing, Rate Limiting & Edge Validation
 * **Service Route:** Any request hitting `https://paella.billie.io/api/v2/*`
@@ -128,17 +131,19 @@ C4Container
 * **Service Handler:** `WebhookDispatcher.onDomainEvent(DomainEvent event)`
 * **Delivery Workflow:**
   1. Resolves active `WebhookSubscription` for target `merchant_id`.
-  2. Formats payload according to Billie Webhook Specification:
+  2. Formats payload according to official Billie Webhook Specification:
      ```json
      {
        "event": "order_shipped",
        "order_id": "merchant-po-4410",
        "order_uuid": "5ffdc1ad-7898-46f9-b604-499e03b4fcf7",
+       "invoice_uuid": "03f74b37-3a04-4f76-aa88-221d01520e08",
        "created_at": "2026-11-02 16:20:10",
-       "amount": { "net": "80.00", "tax": "15.20", "gross": "95.20" }
+       "amount": "95.20",
+       "open_amount": "0.00"
      }
      ```
-  3. Signs payload with merchant's webhook secret: `X-Billie-Signature: sha256={HMAC-SHA256}`.
+  3. Authenticates and signs delivery according to merchant configuration: injects `Authorization: Basic {merchant_api_key}`, `X-Api-Key`, or cryptographic signature `X-Billie-Signature: sha256={HMAC-SHA256}`.
   4. Dispatches HTTP POST with a 5-second connection/read timeout.
   5. **Retry Policy:** If merchant server returns non-2xx or times out:
      - Enqueues event into Kafka retry topic: `webhook.retry.1` (5 min), `webhook.retry.2` (30 min), `webhook.retry.3` (2 hours), up to 72 hours.

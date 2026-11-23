@@ -15,7 +15,7 @@ The **Order & Capture Lifecycle** subdomain serves as the central operational ba
 ### Key Responsibilities:
 1. **Front-End Checkout Orchestration:** Handling checkout widget sessions and Hosted Payment Page (HPP) sessions where buyers give consent to Billie's terms.
 2. **Back-End M2M Order Ingestion:** Ingesting direct orders from merchant ERPs/eCommerce backends without widget interaction.
-3. **Order State Machine Management:** Enforcing transitions across all Billie order states (`waiting`, `created`, `authorized`, `declined`, `partially_shipped`, `shipped`, `cancelled`, `complete`).
+3. **Order State Machine Management:** Enforcing transitions across all official Billie order states (`waiting`, `declined`, `created`, `authorized`, `authorization_cancelled`, `pre_waiting`, `partially_shipped`, `shipped`, `cancelled`, `complete`).
 4. **Shipment Captures & Invoicing:** Processing partial or full fulfillment captures against authorized orders, triggering Virtual IBAN generation and invoice accounting.
 5. **Refunds & Credit Notes:** Processing cancellations before shipment and issuing credit notes / refunds after shipment.
 
@@ -30,7 +30,8 @@ C4Container
     Person(merchant, "Merchant Backend / Shop", "eCommerce integration (Shopware, Magento, Custom)")
     Person(buyer, "Buyer Browser", "Interact with Billie Widget")
     Container_Ext(gateway, "API Gateway", "Spring Cloud Gateway", "Authenticates & routes requests")
-    Container_Ext(risk_service, "Risk Decisioning Subdomain", "gRPC / Spring", "Real-time AI underwriting")
+    Container_Ext(debtor_master, "Debtor Master Data Service", "Kotlin / Spring Boot", "KYB, Handelsregister & Sanctions Gatekeeper")
+    Container_Ext(risk_service, "Risk Decisioning Subdomain", "Java / Spring", "Real-time AI underwriting")
     Container_Ext(treasury_service, "Settlement & Treasury", "Spring Boot", "Virtual IBAN & Payout Engine")
     Container_Ext(kafka, "Apache Kafka", "Message Broker", "Event backbone")
 
@@ -50,8 +51,9 @@ C4Container
     Rel(gateway, capture_service, "Routes /invoices", "Internal REST")
 
     Rel(checkout_mgr, session_cache, "Reads/writes widget session state")
-    Rel(checkout_mgr, risk_service, "Synchronous risk evaluation call", "gRPC (p95 < 800ms)")
-    Rel(order_service, risk_service, "Synchronous risk evaluation call", "gRPC")
+    Rel(order_service, debtor_master, "0. Resolves canonical company & runs KYB/Sanctions gatekeeper", "Internal REST (POST /internal/v1/debtors/lookup-or-create)")
+    Rel(checkout_mgr, risk_service, "Synchronous risk evaluation call", "Internal REST (POST /internal/v1/risk/evaluate; Connect: 100ms, Read: 800ms)")
+    Rel(order_service, risk_service, "Synchronous risk evaluation call", "Internal REST (POST /internal/v1/risk/evaluate; Fallback: WAITING)")
     Rel(order_service, treasury_service, "Requests unique Virtual IBAN", "Internal REST")
 
     Rel(order_service, order_state_machine, "Validates order transitions")
@@ -85,12 +87,16 @@ C4Container
 | **Async Topic** | Kafka Topic: `payment-events` | Settlement & Treasury | Event `payment.reconciled`: marks invoice/order as `complete`. |
 
 ### 3.2. Outbound Channels
-| Channel Type | Protocol / Technology | Receiver Domain | Purpose / Payload |
-| :--- | :--- | :--- | :--- |
-| **Sync Client** | gRPC (`RiskEvaluationService.evaluate()`) | Risk Decisioning Subdomain | High-speed scoring request with debtor identity & basket total. |
-| **Sync Client** | Internal REST (`POST /internal/v1/treasury/vibans/allocate`) | Settlement & Treasury | Allocates debtor-specific Virtual IBAN for order invoices. |
-| **Async Topic** | Kafka Topic: `order-events` | Gateway, Treasury, Risk | Event `order.created`, `order.waiting`, `order.cancelled`, `order.shipped`. |
-| **Async Topic** | Kafka Topic: `invoice-events` | Treasury, Dunning, Gateway | Event `invoice.created`, `invoice.shipped`, `invoice.late`, `invoice.cancelled`. |
+| Channel Type    | Protocol / Technology                                        | Receiver Domain              | Purpose / Payload                                                                                                                                                               |
+| :-------------- | :----------------------------------------------------------- | :--------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Sync Client** | Internal REST (`POST /internal/v1/debtors/lookup-or-create`) | Debtor Master Data Subdomain | Resolves canonical company identity, validates Handelsregister & EU VIES, and screens sanctions (gatekeeper).                                                                   |
+| **Sync Client** | Internal REST (`POST /internal/v1/risk/evaluate`)            | Risk Decisioning Subdomain   | Synchronous scoring & dynamic pricing. Timeouts: Connect 100 ms, Read 800 ms, Circuit Breaker 1200 ms with fallback to `waiting` state. (gRPC planned for future optimization). |
+| **Sync Client** | Internal REST (`POST /internal/v1/treasury/vibans/allocate`) | Settlement & Treasury        | Allocates debtor-specific Virtual IBAN for order invoices. (*Note: Endpoint hosted by Settlement & Treasury Subdomain*).                                                        |
+| **Async Topic** | Kafka Topic: `order-events`                                  | Gateway, Treasury, Risk      | Event `order.created`, `order.waiting`, `order.cancelled`, `order.shipped`.                                                                                                     |
+| **Async Topic** | Kafka Topic: `invoice-events`                                | Treasury, Dunning, Gateway   | Event `invoice.created`, `invoice.shipped`, `invoice.late`, `invoice.cancelled`.                                                                                                |
+
+> [!NOTE] Subdomain Boundary Clarification
+> All `/internal/v1/treasury/*` endpoints (such as `POST /internal/v1/treasury/vibans/allocate`) belong strictly to the **Settlement & Treasury Subdomain** (`debtor-treasury-service`). The Order & Capture Service acts purely as an internal HTTP client invoking them during order creation.
 
 ---
 
@@ -105,9 +111,10 @@ C4Container
 * **Service Responsibility:**
   1. Generates ephemeral session ID in Redis cache with 1-hour expiration.
   2. Embeds merchant config, allowed payment methods (Billie Pay After Delivery / Direct Debit), and order context.
-  3. Upon buyer confirmation in widget, invokes `risk_service` synchronously.
-  4. If approved: returns status `authorized` (or converts directly to `created`), returns pre-assigned Virtual IBAN.
-  5. If rejected: returns decline reason (`debtor_limit_exceeded`, `risk_policy`, `debtor_not_identified`).
+  3. Upon buyer confirmation in widget (`PUT .../confirm`), calls Debtor Master Data (`POST /internal/v1/debtors/lookup-or-create`) for identity/sanctions screening and Risk Decisioning (`POST /internal/v1/risk/evaluate`) synchronously.
+  4. If approved: calls Settlement & Treasury (`POST /internal/v1/treasury/vibans/allocate`) to obtain a dedicated Virtual IBAN, persists `OrderAggregate` in state `authorized` (or `created`), and returns `200 OK` (with order `uuid` and `payment_details.iban`).
+  5. If rejected: returns decline reason (`debtor_limit_exceeded`, `risk_policy`, `debtor_not_identified`, `risk_scoring_failed`, `debtor_address`).
+  6. Endpoint `GET /api/v2/checkout-sessions/{sessionId}/authorization`: Serves as a public query/polling endpoint for merchant backends to retrieve authorization details or poll when an order enters the `waiting` state for manual compliance review.
 
 ### SUC-OC-02: Backend Direct Order Creation (M2M)
 * **Mapped Endpoints:**

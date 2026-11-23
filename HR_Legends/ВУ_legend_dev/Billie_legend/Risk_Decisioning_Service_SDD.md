@@ -6,7 +6,7 @@
 **Parent System:** Billie B2B BNPL Platform  
 **Location in Repository:** `C:\Users\нео\Documents\Obsidian Vaults\HR_Legends\ВУ_legend_dev\Billie_legend\Risk_Decisioning_Service_SDD.md`  
 **Reference Subdomain Document:** [`1_Risk_Decisioning_Subdomain.md`](file:///C:/Users/нео/Documents/Obsidian%20Vaults/HR_Legends/ВУ_legend_dev/Billie_legend/Domain_decompositions/1_Risk_Decisioning_Subdomain.md)  
-**Technology Stack:** Java 17, Spring Boot 3.3, Spring Data JPA, PostgreSQL 16, Redis 7 (Atomic Exposure Ledger), gRPC / Protobuf, Apache Kafka, Resilience4j, Micrometer  
+**Technology Stack:** Java 17, Spring Boot 3.3, Spring Data JPA, PostgreSQL 16 (GCP Cloud SQL), Redis 7 (Atomic Exposure Ledger), gRPC / Protobuf, Apache Kafka, Google Kubernetes Engine (GKE), Resilience4j, Micrometer  
 
 ---
 
@@ -23,6 +23,27 @@ The `risk-decisioning-service` is the financial safeguard and core proprietary p
    * **Merchant Factoring Take-Rate (Disagio):** Computes the dynamic merchant discount fee (e.g. 1.50% – 4.50%) deducted at settlement payout based on debtor loss probability and merchant volume tier.
 4. **Fraud Velocity & Anomaly Detection:** Identifies multi-merchant bust-out fraud, device spoofing, and abnormal order concentration within sliding time windows.
 5. **Human-in-the-Loop Underwriting:** Provides a 4-eyes manual review queue (`waiting` state) for high-value or borderline transactions.
+
+### 1.3. Strategic Rationale: Two Distinct Endpoints & Master Data Dependency
+
+#### A. Why Separate `/calculate-pricing` and `/evaluate`?
+A common architectural inquiry is why pricing calculation and risk evaluation are separated into distinct REST endpoints:
+1. **Pre-Checkout Exploration vs. Atomic Financial Commitment:**
+   * **`POST /internal/v1/risk/calculate-pricing` (Read-Only / Exploratory):** Invoked during the buyer's pre-purchase journey (e.g., inside the merchant's product page or cart widget) when the buyer toggles between payment options ("Pay in 30 days" vs. "Pay in 90 days" vs. "3 Installments"). It is **strictly non-mutating and idempotent**:
+     - It does **not** reserve credit limits in Redis or PostgreSQL.
+     - It does **not** trigger external credit bureau API calls (Creditreform / D&B), preventing costly commercial inquiry fees and avoiding hard search inquiries on the debtor's public record.
+     - It does **not** create persistent scoring audit records or dispatch Kafka events.
+     - It evaluates the debtor's cached risk class (or assigns a baseline default tier if unknown) and dynamically computes tenor-specific interest rates, financing fees, and merchant discount rates.
+   * **`POST /internal/v1/risk/evaluate` (Transactional Underwriting / Binding):** Invoked *only once* when the buyer clicks "Confirm Order". It performs real-time fraud velocity screening, refreshes bureau reports, invokes the CatBoost ML scoring model (<4 ms), reserves credit exposure atomically in Redis, creates immutable audit trails in PostgreSQL (`scoring_decisions`, `invoice_pricing_quotes`), and dispatches Kafka domain events via the Transactional Outbox pattern.
+
+#### B. Why Does `/evaluate` Accept Only `debtor_id` and Fetch Firmographics from Master Data?
+1. **Zero-Trust Input & Anti-Fraud Protection:** The payload originating from the public checkout form or merchant ERP contains unverified strings (company name, street address, incorporation date). If the client could pass firmographics directly to Risk, a fraudulent actor could manipulate parameters (e.g. falsely declaring a 25-year incorporation age or a top-tier revenue bracket) to artificially inflate their ML credit score.
+2. **Canonical Entity Resolution Upstream:** The `Order & Capture Service` must first route the raw checkout data through the **`Debtor Master Data Service`** (`POST /internal/v1/debtors/lookup-or-create`). The Master Data Service acts as the compliance gatekeeper:
+   * It deduplicates the company against existing canonical records using fuzzy Lucene algorithms.
+   * It verifies official registry existence against the German *Handelsregister* and European commercial databases.
+   * It validates VAT identifiers against the European Commission's VIES system.
+   * It executes mandatory **KYB and international sanctions screening (EU/OFAC watchlists)**. If sanctioned, the order is blocked immediately and never reaches Risk Decisioning.
+3. **Verified Single Source of Truth (SSOT):** Once verified, the Master Data Service issues an immutable `debtor_id`. When Risk Decisioning is invoked with `debtor_id`, it pulls the verified, canonical corporate attributes (`incorporation_date`, `legal_form`, `nace_industry_code`, `registered_office`) directly from the Master Data Service (or its high-speed Redis cache). This ensures the ML feature vector is assembled exclusively from verified, tamper-proof corporate data.
 
 ### 1.2. Division of Labor with `risk-ml-scoring-service`
 * **`risk-decisioning-service` (Java 17 / Spring Boot):** Owns domain business rules, Redis exposure counters, credit bureau integrations (Creditreform / D&B), pricing calculations, database persistence, and Kafka event publishing.
@@ -47,6 +68,12 @@ All internal endpoints are exposed under `/internal/v1/*` and require service-to
 
 ### 2.1. Real-Time Risk & Pricing Evaluation
 * **Endpoint:** `POST /internal/v1/risk/evaluate`
+* **Protocol:** HTTP REST (synchronous internal call from Order & Capture Service; gRPC is reserved for future service-to-service optimization).
+* **Latency SLA & Client Timeouts (Spring WebClient / RestTemplate):**
+  * **Connection Timeout:** `100 ms`
+  * **Read/Socket Timeout:** `800 ms` (target p95 latency budget)
+  * **Circuit Breaker Ceiling:** `1200 ms` (Resilience4j timeout)
+  * **Fallback Behavior:** If timeout occurs or HTTP 5xx is returned, the caller transitions the order to **`WAITING`** (triggering the `order_waiting` webhook) for 4-eyes manual review, ensuring zero false declines and zero un-underwritten default risk.
 * **Purpose:** Synchronously called during checkout to evaluate debtor solvency, reserve credit limit, and calculate dynamic pricing terms.
 * **Headers:**
   * `Content-Type: application/json`
@@ -76,7 +103,7 @@ All internal endpoints are exposed under `/internal/v1/*` and require service-to
 * **Validation Rules:**
   * `order_id`, `merchant_id`, `debtor_id`: `@NotNull`, UUID format.
   * `requested_amount.gross`: `@NotNull`, `@DecimalMin("1.00")`.
-  * `payment_duration_days`: `@NotNull`, enum `[14, 30, 60, 90, 120]`.
+  * `payment_duration_days`: `@NotNull`, `@Min(1)`, `@Max(120)` (Standard B2B financing terms: 14, 30, 60, 90, 120 days or custom contractual durations e.g. 22 days).
 * **Success Response (`200 OK` - Approved):**
   ```json
   {
@@ -146,17 +173,110 @@ All internal endpoints are exposed under `/internal/v1/*` and require service-to
     "evaluated_at": "2026-11-02T19:50:00Z"
   }
   ```
-* **Standard Decline Reason Enumeration (`decline_reason`):**
-  * `debtor_limit_exceeded`: Requested amount surpasses buyer's open line.
-  * `risk_policy`: Default probability exceeds cutoff threshold or company age < 6 months.
-  * `risk_scoring_failed`: Unrecoverable timeout or severe negative bureau marker (e.g. active bankruptcy).
-  * `debtor_blacklisted`: Entity previously referred to legal debt collection agency (DCA).
+* **Standard Decline Reason Enumeration (`decline_reason` - matching official Billie v2 API):**
+  * `debtor_limit_exceeded`: Requested amount surpasses buyer's available credit line.
+  * `risk_policy`: Default probability exceeds cutoff threshold, company age < 6 months, or internal policy block (e.g., active delinquency or DCA escalation).
+  * `risk_scoring_failed`: Unrecoverable bureau timeout, severe negative bureau marker, or insufficient data available to make a decision.
+  * `debtor_not_identified`: Debtor company could not be resolved or verified in commercial registers.
+  * `debtor_address`: Debtor registered office address or trading name mismatch.
+  *(Note: Internal triggers like `debtor_blacklisted` map externally to `risk_policy` per Billie API specifications).*
+
+* **Detailed Operational Logic & Execution Pipeline:**
+  1. **Idempotency & Request Validation:** Checks incoming `Idempotency-Key` in Redis. If duplicate, returns cached response. Validates that requested duration is within 1–120 days and gross amount $\ge 1.00$.
+  2. **Atomic Exposure Pre-Reservation (Redis Lua):** Executes atomic script `check_and_pre_reserve` in Redis. Checks `current_exposure + requested_gross <= total_credit_limit`. If exceeded, immediately short-circuits with `decision: DECLINED` and `decline_reason: debtor_limit_exceeded` without invoking external bureaus or ML models.
+  3. **Debtor Master Data Firmographics Lookup:** Queries `Debtor Master Data Service` (`GET /internal/v1/debtors/{debtorId}`) to fetch canonical company age, incorporation date, official legal form code (GmbH, UG, AG), and NACE industry sector. Responses are cached locally in Redis (1h TTL).
+  4. **Credit Bureau Assessment (Creditreform / D&B):** Checks Redis 24-hour bureau cache. If missed, queries external bureau API with Resilience4j circuit breaker (400 ms timeout). If bureau is slow or fails, falls back to cached data or degraded scoring without failing the user.
+  5. **Feature Vector Engineering:** Compiles a 35-dimensional mathematical feature vector combining firmographics, credit bureau indices, basket categories, order history, and device telemetry.
+  6. **ML Inference via gRPC (<4 ms):** Transmits feature vector to `risk-ml-scoring-service` over persistent HTTP/2 Protobuf channel. Python CatBoost worker returns Probability of Default ($PD$).
+  7. **Business Rule Engine & Decision Tiering:** Evaluates $PD$ against policy thresholds. If $PD \le 0.025$, assigns risk tier (e.g., AA) and approves. If $PD > 0.15$, declines (`risk_policy`). If score is borderline or basket exceeds automated underwriting limits, assigns `WAITING` for human review.
+  8. **Dynamic Pricing Calculation (`DynamicPricingEngine`):** Calculates debtor interest rate based on tenor, contractual dunning margin (defaulting to BGB § 288 +9.00%), and merchant factoring discount rate (disagio).
+  9. **Transactional ACID Persistence:** Atomically writes `scoring_decisions`, `invoice_pricing_quotes`, and updates `debtor_risk_profiles` in PostgreSQL. Writes `risk.score_evaluated` to `outbox_events`.
+  10. **Redis Commitment & Response Dispatch:** Finalizes Redis exposure counters and returns synchronous `200 OK` response with decision and pricing quote.
+
+* **Service-Local Sequence Diagram (`POST /internal/v1/risk/evaluate`):**
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Caller as Order & Capture Service
+    participant Controller as RiskEvaluationRestController
+    participant AppService as RiskEvaluationApplicationService
+    participant Redis as Redis 7 (Exposure & Locks)
+    participant MasterData as Debtor Master Data Service
+    participant Bureau as External Bureau (Creditreform/D&B)
+    participant FeatureEng as FeatureVectorAssembler
+    participant ML as Risk ML Worker (CatBoost gRPC)
+    participant PricingEngine as DynamicPricingEngine
+    participant Postgres as PostgreSQL 16 (Risk DB)
+    participant Outbox as Transactional Outbox
+
+    Caller->>Controller: POST /internal/v1/risk/evaluate (order_id, debtor_id, amount, duration)
+    Controller->>AppService: evaluateRisk(RiskEvaluationCommand)
+    
+    rect rgb(245, 245, 255)
+        Note over AppService,Redis: Step 1: Idempotency & Atomic Exposure Pre-Check
+        AppService->>Redis: EVALSHA check_and_pre_reserve(debtor_id, amount)
+        alt Credit Limit Exceeded
+            Redis-->>AppService: Return EXCEEDED (exposure + amount > limit)
+            AppService-->>Controller: ScoringResult(DECLINED, debtor_limit_exceeded)
+            Controller-->>Caller: 200 OK (decision: DECLINED, decline_reason: debtor_limit_exceeded)
+        else Credit Line Available
+            Redis-->>AppService: Pre-reserved OK (Lock acquired)
+        end
+    end
+
+    rect rgb(240, 255, 240)
+        Note over AppService,Bureau: Step 2: Canonical Firmographics & Bureau Ratings
+        par Fetch Verified Master Data
+            AppService->>MasterData: GET /internal/v1/debtors/{debtorId}
+            MasterData-->>AppService: Verified Debtor Profile (age, legal form, NACE)
+        and Fetch Credit Bureau Score
+            AppService->>Bureau: GET /bureau/scores (Resilience4j 400ms timeout)
+            alt Bureau Timeout or Circuit Open
+                Bureau-->>AppService: Timeout -> Fallback to 24h Redis cache
+            else Bureau Success
+                Bureau-->>AppService: CrefoScore: 182, Rating: GUT
+            end
+        end
+    end
+
+    rect rgb(255, 250, 240)
+        Note over AppService,ML: Step 3: ML Default Probability Inference (<4ms)
+        AppService->>FeatureEng: assemble(orderContext, debtorProfile, bureauData)
+        FeatureEng-->>AppService: 35-dimensional FeatureVector
+        AppService->>ML: gRPC PredictDefault(FeatureVector)
+        ML-->>AppService: Probability of Default (pd_score: 0.0142), model_version
+    end
+
+    rect rgb(240, 248, 255)
+        Note over AppService,Postgres: Step 4: Dynamic Pricing & Atomic Persistence
+        AppService->>PricingEngine: calculatePricingQuote(pd_score, amount, duration)
+        PricingEngine-->>AppService: PricingQuote (debtor_rate, margin, merchant_fee)
+
+        AppService->>Postgres: BEGIN TRANSACTION
+        AppService->>Postgres: INSERT INTO scoring_decisions (...)
+        AppService->>Postgres: INSERT INTO invoice_pricing_quotes (...)
+        AppService->>Postgres: UPDATE debtor_risk_profiles SET current_exposure = current_exposure + :amount
+        AppService->>Outbox: INSERT INTO outbox_events (risk.score_evaluated)
+        AppService->>Postgres: COMMIT TRANSACTION
+        
+        AppService->>Redis: EVALSHA commit_exposure_reservation(debtor_id, amount)
+    end
+
+    AppService-->>Controller: RiskEvaluationResult(APPROVED, quote, headroom)
+    Controller-->>Caller: 200 OK (decision: APPROVED, pricing_quote, credit_exposure)
+```
 
 ---
 
 ### 2.2. Query Debtor Risk Profile & Headroom
 * **Endpoint:** `GET /internal/v1/debtors/{debtorId}/risk-profile`
 * **Purpose:** Inspects real-time credit limit, active exposure, bureau ratings, and blacklist flag.
+* **Detailed Operational Logic:**
+  1. Checks Redis cache `risk:profile:{debtorId}`. If present, deserializes and returns in <5 ms.
+  2. On cache miss, queries `debtor_risk_profiles` in PostgreSQL 16.
+  3. If debtor record not found, returns `404 Not Found`.
+  4. If found, writes back to Redis with 1-hour TTL and returns `200 OK`.
 * **Success Response (`200 OK`):**
   ```json
   {
@@ -178,11 +298,43 @@ All internal endpoints are exposed under `/internal/v1/*` and require service-to
   }
   ```
 
+* **Service-Local Sequence Diagram (`GET /internal/v1/debtors/{id}/risk-profile`):**
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Caller as Order Service / Back-Office Portal
+    participant Controller as DebtorRiskProfileRestController
+    participant Repo as DebtorRiskProfileRepository
+    participant Redis as Redis 7 (Cache)
+    participant Postgres as PostgreSQL 16 (Risk DB)
+
+    Caller->>Controller: GET /internal/v1/debtors/{debtorId}/risk-profile
+    Controller->>Repo: findByDebtorId(debtorId)
+    Repo->>Redis: GET risk:profile:{debtorId}
+    alt Cache Hit (p95 < 5ms)
+        Redis-->>Repo: Cached JSON (limits, exposure, bureau snapshot)
+    else Cache Miss
+        Repo->>Postgres: SELECT * FROM debtor_risk_profiles WHERE debtor_id = :id
+        Postgres-->>Repo: DebtorRiskProfile Entity
+        Repo->>Redis: SETEX risk:profile:{debtorId} 3600 (JSON)
+    end
+    Repo-->>Controller: DebtorRiskProfile
+    Controller-->>Caller: 200 OK (risk_band, credit_exposure, bureau_data)
+```
+
 ---
 
 ### 2.3. Pre-Checkout Pricing Quotation
 * **Endpoint:** `POST /internal/v1/risk/calculate-pricing`
 * **Purpose:** Invoked by merchant front-ends and checkout widgets to dynamically display financing rates for different tenors (e.g., 30 vs 90 days) before order creation.
+* **Detailed Operational Logic:**
+  1. Ingests `debtor_id`, `gross_amount`, and optional duration parameters.
+  2. Queries Redis for cached debtor risk band. If debtor is a first-time buyer without history, applies neutral baseline risk tier (`BBB`).
+  3. Resolves merchant factoring contract terms (`MerchantPricingAgreementStore`).
+  4. Evaluates requested payment tenors (14, 30, 60, 90, 120 days). Computes debtor annual interest rate, gross financing surcharge, and merchant factoring fee (disagio).
+  5. **Guaranteed Zero Side-Effects:** No credit line reservations in Redis, no external credit bureau lookups, no database writes, and no Kafka domain events.
+  6. Returns `200 OK` array of calculated financing terms for frontend widget rendering.
 * **Success Response (`200 OK`):**
   ```json
   {
@@ -208,11 +360,55 @@ All internal endpoints are exposed under `/internal/v1/*` and require service-to
   }
   ```
 
+* **Service-Local Sequence Diagram (`POST /internal/v1/risk/calculate-pricing`):**
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Caller as Merchant Shop / Checkout Widget
+    participant Controller as PricingQuotationRestController
+    participant Engine as DynamicPricingEngine
+    participant Redis as Redis 7 (Debtor Risk Cache)
+    participant Policy as MerchantPricingAgreementStore
+
+    Caller->>Controller: POST /internal/v1/risk/calculate-pricing (debtor_id, gross_amount)
+    Controller->>Engine: calculateQuoteOptions(debtor_id, gross_amount)
+    Engine->>Redis: GET risk:tier:{debtor_id}
+    alt Debtor Risk Band Exists
+        Redis-->>Engine: RiskBand (e.g. AA)
+    else Debtor Unknown (First-Time Buyer)
+        Redis-->>Engine: null (Assigns Baseline Tier BBB)
+    end
+    Engine->>Policy: getAgreement(merchant_id)
+    Policy-->>Engine: Merchant Agreement (rates, allowed tenors)
+    
+    loop For each Duration (30, 60, 90, 120 days)
+        Engine->>Engine: Calculate Debtor Interest & Surcharge
+        Engine->>Engine: Calculate Merchant Factoring Disagio
+    end
+    Note over Engine: Zero Side-Effects (No Redis Locks, No DB Writes, No Bureau Inquiries)
+    Engine-->>Controller: PricingOptionsResult
+    Controller-->>Caller: 200 OK (terms_options array)
+```
+
 ---
 
 ### 2.4. Manual Review Decision Override
 * **Endpoint:** `POST /internal/v1/risk/reviews/{reviewId}/decision`
 * **Purpose:** Executed by human risk underwriters in the Billie Back-Office Portal.
+* **Detailed Operational Logic:**
+  1. Human underwriter reviews high-value order or borderline case in Back-Office Portal.
+  2. Submits decision payload (`APPROVED` or `DECLINED`, new `approved_credit_limit`, underwriter ID, and audit justification).
+  3. Verifies review status in `manual_risk_reviews`. If already completed, returns `409 Conflict`.
+  4. Executes PostgreSQL transaction:
+     - Updates `manual_risk_reviews` status to `COMPLETED` and sets decided timestamp.
+     - Updates `scoring_decisions` with final outcome.
+     - If approved: creates or increases `total_credit_limit` on `debtor_risk_profiles`.
+     - Inserts `order.approved` or `order.declined` event into `outbox_events`.
+     - Commits transaction.
+  5. If approved: updates Redis atomic credit limit counter.
+  6. Transactional Outbox publisher reads event and pushes to Kafka topic `order-events` (picked up by Order Service and merchant webhook).
+  7. Returns `200 OK`.
 * **Request Body:**
   ```json
   {
@@ -232,6 +428,46 @@ All internal endpoints are exposed under `/internal/v1/*` and require service-to
   }
   ```
 
+* **Service-Local Sequence Diagram (`POST /internal/v1/risk/reviews/{id}/decision`):**
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Underwriter as Human Risk Underwriter
+    participant UI as Billie Back-Office Portal
+    participant Controller as ManualReviewRestController
+    participant Service as ManualReviewApplicationService
+    participant Postgres as PostgreSQL 16 (Risk DB)
+    participant Redis as Redis 7 (Exposure Ledger)
+    participant Outbox as Transactional Outbox Scheduler
+    participant Kafka as Apache Kafka (order-events)
+
+    Underwriter->>UI: Reviews financial statements, clicks Approve
+    UI->>Controller: POST /internal/v1/risk/reviews/{reviewId}/decision (decision: APPROVED, limit: 25000)
+    Controller->>Service: processReviewDecision(command)
+    
+    rect rgb(240, 248, 255)
+        Note over Service,Postgres: Atomic Database Update & Outbox Emission
+        Service->>Postgres: BEGIN TRANSACTION
+        Service->>Postgres: UPDATE manual_risk_reviews SET status = 'COMPLETED', decision = 'APPROVED'
+        Service->>Postgres: UPDATE scoring_decisions SET decision = 'APPROVED'
+        Service->>Postgres: UPDATE debtor_risk_profiles SET total_credit_limit = 25000.00
+        Service->>Postgres: INSERT INTO outbox_events (event_type: 'order.approved')
+        Service->>Postgres: COMMIT TRANSACTION
+    end
+
+    Service->>Redis: EVALSHA update_limit_and_reserve(debtor_id, limit, amount)
+    Service-->>Controller: ReviewDecisionResult(COMPLETED)
+    Controller-->>UI: 200 OK (status: COMPLETED)
+
+    rect rgb(255, 250, 240)
+        Note over Outbox,Kafka: Asynchronous Notification via Outbox
+        Outbox->>Postgres: Poll PENDING outbox_events
+        Outbox->>Kafka: Publish order.approved (order-events)
+        Outbox->>Postgres: Mark outbox event PUBLISHED
+    end
+```
+
 ---
 
 ## 3. Asynchronous Messaging Contracts (Apache Kafka)
@@ -241,7 +477,23 @@ All internal endpoints are exposed under `/internal/v1/*` and require service-to
 #### A. `payment.reconciled` (from Settlement & Treasury Subdomain)
 * **Topic:** `payment-events`
 * **Partition Key:** `debtor_id`
-* **Processing Logic:** Immediately decrements active credit exposure in Redis and PostgreSQL, releasing credit headroom.
+* **Processing Logic:** Immediately decrements active credit exposure in Redis and PostgreSQL, releasing credit headroom for future buyer checkouts.
+* **Detailed Execution Steps:**
+  1. `KafkaPaymentListener` consumes message from `payment-events`.
+  2. Extracts `debtor_id` and `reconciled_principal_amount`.
+  3. Executes atomic Lua script in Redis (`decrement_exposure`):
+     - `current_exposure = math.max(0.00, current_exposure - reconciled_amount)`
+     - Restores available credit headroom.
+  4. Updates PostgreSQL `debtor_risk_profiles` within database transaction:
+     ```sql
+     UPDATE debtor_risk_profiles 
+     SET current_exposure = GREATEST(0.00, current_exposure - :reconciled_principal_amount),
+         updated_at = NOW(),
+         version = version + 1
+     WHERE debtor_id = :debtor_id;
+     ```
+  5. Inserts event `debtor.credit_limit_updated` into `outbox_events`.
+  6. Acknowledges Kafka offset (manual ack mode).
 * **Payload Schema:**
   ```json
   {
@@ -260,10 +512,64 @@ All internal endpoints are exposed under `/internal/v1/*` and require service-to
   }
   ```
 
+* **Sequence Diagram (Processing `payment.reconciled`):**
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant Kafka as Apache Kafka (payment-events)
+    participant Listener as KafkaPaymentListener
+    participant Service as RepaymentReconciliationService
+    participant Redis as Redis 7 (Atomic Ledger)
+    participant Postgres as PostgreSQL 16 (Risk DB)
+    participant Outbox as Transactional Outbox
+    participant RiskTopic as Apache Kafka (risk-events)
+
+    Kafka->>Listener: Consume payment.reconciled (debtor_id, principal: 2380.00)
+    Listener->>Service: processRepayment(event)
+    
+    Service->>Redis: EVALSHA decrement_exposure(debtor_id, 2380.00)
+    Redis-->>Service: Updated Exposure & Headroom (OK)
+
+    rect rgb(240, 248, 255)
+        Note over Service,Postgres: Database Sync & Outbox Emission
+        Service->>Postgres: BEGIN TRANSACTION
+        Service->>Postgres: UPDATE debtor_risk_profiles SET current_exposure = current_exposure - 2380.00
+        Service->>Postgres: INSERT INTO outbox_events (event_type: 'debtor.credit_limit_updated')
+        Service->>Postgres: COMMIT TRANSACTION
+    end
+
+    Listener->>Kafka: Commit Offset (Manual Acknowledgment)
+
+    opt Asynchronous Outbox Dispatch
+        Outbox->>Postgres: Poll PENDING outbox_events
+        Outbox->>RiskTopic: Publish debtor.credit_limit_updated
+        Outbox->>Postgres: Mark event PUBLISHED
+    end
+```
+
 #### B. `dca.escalated` (from Dunning & Collections Subdomain)
 * **Topic:** `dunning-events`
 * **Partition Key:** `debtor_id`
 * **Processing Logic:** When a delinquent debt reaches Day 28 and is escalated to external debt collection, this event triggers permanent debtor blacklisting and credit limit freeze.
+* **Detailed Execution Steps:**
+  1. `KafkaDunningListener` consumes message from `dunning-events`.
+  2. Invokes `DebtorBlacklistService.escalateToDca(debtor_id, claim_id, dca_partner)`.
+  3. Executes atomic Redis script:
+     - Sets `is_blacklisted = true`.
+     - Freezes `available_credit_limit = 0.00`.
+  4. Updates PostgreSQL `debtor_risk_profiles`:
+     ```sql
+     UPDATE debtor_risk_profiles 
+     SET is_blacklisted = TRUE,
+         blacklist_reason = 'DCA_ESCALATION_' || :dca_partner,
+         blacklisted_at = NOW(),
+         updated_at = NOW(),
+         version = version + 1
+     WHERE debtor_id = :debtor_id;
+     ```
+  5. Inserts event `debtor.blacklisted` into `outbox_events`.
+  6. Subsequent checkouts across all merchants for this debtor will immediately fail with `risk_policy`.
 * **Payload Schema:**
   ```json
   {
@@ -278,10 +584,109 @@ All internal endpoints are exposed under `/internal/v1/*` and require service-to
   }
   ```
 
+* **Sequence Diagram (Processing `dca.escalated`):**
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant Kafka as Apache Kafka (dunning-events)
+    participant Listener as KafkaDunningListener
+    participant Service as DebtorBlacklistService
+    participant Redis as Redis 7 (Exposure & Blacklist)
+    participant Postgres as PostgreSQL 16 (Risk DB)
+    participant Outbox as Transactional Outbox
+    participant RiskTopic as Apache Kafka (risk-events)
+
+    Kafka->>Listener: Consume dca.escalated (debtor_id, dca_partner: COEO)
+    Listener->>Service: blacklistDebtorOnDca(event)
+    
+    Service->>Redis: EVALSHA freeze_and_blacklist(debtor_id, 'DCA_ESCALATION')
+    Redis-->>Service: Locked (Credit line frozen to 0.00)
+
+    rect rgb(240, 248, 255)
+        Note over Service,Postgres: Database Update & Audit Log
+        Service->>Postgres: BEGIN TRANSACTION
+        Service->>Postgres: UPDATE debtor_risk_profiles SET is_blacklisted = true, blacklisted_at = NOW()
+        Service->>Postgres: INSERT INTO outbox_events (event_type: 'debtor.blacklisted')
+        Service->>Postgres: COMMIT TRANSACTION
+    end
+
+    Listener->>Kafka: Commit Offset (Manual Acknowledgment)
+
+    opt Asynchronous Outbox Dispatch
+        Outbox->>Postgres: Poll PENDING outbox_events
+        Outbox->>RiskTopic: Publish debtor.blacklisted
+        Outbox->>Postgres: Mark event PUBLISHED
+    end
+```
+
 #### C. `debtor.sanction_flagged` (from Debtor Master Data Subdomain)
 * **Topic:** `debtor-master-events`
 * **Partition Key:** `debtor_id`
-* **Processing Logic:** If a daily batch watchlist re-check detects a counterparty match against EU/OFAC lists, freeze debtor credit lines instantly.
+* **Processing Logic:** If a daily batch watchlist re-check in Master Data detects a counterparty match against EU/OFAC lists, freeze debtor credit lines instantly.
+* **Detailed Execution Steps:**
+  1. `KafkaDebtorMasterListener` consumes `debtor.sanction_flagged`.
+  2. Invokes `SanctionsEnforcementService.enforceSanctionLock(debtor_id)`.
+  3. Purges Redis debtor profile cache to prevent cached approvals.
+  4. Atomically marks debtor as sanctioned and blacklisted in Redis and PostgreSQL:
+     ```sql
+     UPDATE debtor_risk_profiles 
+     SET is_blacklisted = TRUE,
+         blacklist_reason = 'SANCTION_WATCHLIST_MATCH',
+         blacklisted_at = NOW(),
+         total_credit_limit = 0.00,
+         updated_at = NOW()
+     WHERE debtor_id = :debtor_id;
+     ```
+  5. Inserts `debtor.sanction_locked` into `outbox_events`.
+* **Payload Schema:**
+  ```json
+  {
+    "event_id": "evt-991204",
+    "event_type": "debtor.sanction_flagged",
+    "timestamp": "2026-11-02T02:15:00Z",
+    "debtor_id": "deb-441092a-bc",
+    "match_source": "EU_CFSP_WATCHLIST",
+    "kyb_status": "SANCTION_BLOCKED"
+  }
+  ```
+
+* **Sequence Diagram (Processing `debtor.sanction_flagged`):**
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant Kafka as Apache Kafka (debtor-master-events)
+    participant Listener as KafkaDebtorMasterListener
+    participant Service as SanctionsEnforcementService
+    participant Redis as Redis 7 (Cache & Blacklist)
+    participant Postgres as PostgreSQL 16 (Risk DB)
+    participant Outbox as Transactional Outbox
+    participant RiskTopic as Apache Kafka (risk-events)
+
+    Kafka->>Listener: Consume debtor.sanction_flagged (debtor_id, match: EU_CFSP)
+    Listener->>Service: lockSanctionedDebtor(event)
+    
+    Service->>Redis: DEL risk:profile:{debtor_id} (Purge Cache)
+    Service->>Redis: EVALSHA freeze_credit_line(debtor_id, 'SANCTION_BLOCKED')
+    Redis-->>Service: OK (Limit 0.00, Blacklisted)
+
+    rect rgb(240, 248, 255)
+        Note over Service,Postgres: Database Sanction Freeze
+        Service->>Postgres: BEGIN TRANSACTION
+        Service->>Postgres: UPDATE debtor_risk_profiles SET is_blacklisted = true, total_credit_limit = 0.00
+        Service->>Postgres: INSERT INTO outbox_events (event_type: 'debtor.sanction_locked')
+        Service->>Postgres: COMMIT TRANSACTION
+    end
+
+    Listener->>Kafka: Commit Offset (Manual Acknowledgment)
+
+    opt Asynchronous Outbox Dispatch
+        Outbox->>Postgres: Poll PENDING outbox_events
+        Outbox->>RiskTopic: Publish debtor.sanction_locked
+        Outbox->>Postgres: Mark event PUBLISHED
+    end
+```
 
 ---
 
@@ -442,6 +847,11 @@ message ScoringPrediction {
 ---
 
 ## 5. Core Financial & Algorithmic Engines
+
+
+> [!danger]
+> This part has not been reviewed yet. 
+
 
 ### 5.1. Real-Time Credit Limit Assignment Algorithm
 Upon successful scoring of a corporate debtor, Billie assigns an initial or updated revolving credit limit ($CL$):

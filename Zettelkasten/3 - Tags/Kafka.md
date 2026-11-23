@@ -27,7 +27,7 @@ Internals:
 
 - [[Отправка сообщения + Batching and Compression - Kafka]]
 
-[[Partitioning & Consumer Groups - Kafka]]
+[[Partitioning & Consumer Groups - Kafka]] - как хранятся offsets
 - [[Partition replication - Kafka]]
 [[Transactions - Kafka]]
 

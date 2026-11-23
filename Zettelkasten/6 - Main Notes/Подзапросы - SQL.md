@@ -70,6 +70,29 @@ JOIN (
 > ```
 
 
+---
+## ~={red}В подзапросе можно использовать поле внешнего запроса для фильтрации=~
+
+```sql
+SELECT c.name, 
+       (SELECT MAX(o.order_date) 
+        FROM orders o 
+        WHERE o.customer_id = c.id) AS last_order_date
+FROM customers c;
+```
+
+`+` Если подзапрос возвращает **ровно одно значение** (скаляр) для каждой строки внешней таблицы, его можно использовать в обычных условиях фильтрации:
+
+```sql
+SELECT e.name, e.salary, e.department_id
+FROM employees e
+WHERE e.salary > (
+    SELECT AVG(salary) 
+    FROM employees 
+    WHERE department_id = e.department_id
+);
+```
+
 
 ----
 ### Оператор `ANY`

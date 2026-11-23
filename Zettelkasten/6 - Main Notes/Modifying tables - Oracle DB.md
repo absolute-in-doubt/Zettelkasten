@@ -48,7 +48,7 @@ MODIFY name NULL;
 > Синтаксис добавления столбцлв работает по ANSI:
 > ```sql
 > ALTER TABLE some_table
-> AND (column datatype [DEFAULT expr]
+> ADD (column_name datatype [DEFAULT expr]
 > ...)
 > ```
 
@@ -78,3 +78,4 @@ ALTER TABLE table_name
 ---
 ### References:
 
+- [[Updating tables -SQL]]

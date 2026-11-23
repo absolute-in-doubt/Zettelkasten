@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "08_developer_experience.md",
+                "file": "Raiffaisen + RSHB/08_developer_experience.md",
                 "mode": "source",
                 "source": false
               },
@@ -27,12 +27,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "ВУ_legend_dev/Billie_legend/Risk_Decisioning_Service_SDD.md",
+                "file": "НДО/05_NDO_Interview_Legend_and_QA.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Risk_Decisioning_Service_SDD"
+              "title": "05_NDO_Interview_Legend_and_QA"
             }
           },
           {
@@ -83,16 +83,16 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "ВУ_legend_dev/Billie_legend/Domain_decompositions/3_Order_and_Capture_Subdomain.md",
+                "file": "ВУ_legend_dev/Billie_legend/Billie_B2B_BNPL_SDD.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "3_Order_and_Capture_Subdomain"
+              "title": "Billie_B2B_BNPL_SDD"
             }
           }
         ],
-        "currentTab": 1
+        "currentTab": 5
       }
     ],
     "direction": "vertical"
@@ -259,47 +259,47 @@
       "bases:Create new base": false
     }
   },
-  "active": "e0ce02d36ff2c40e",
+  "active": "6e74b36695e4e3de",
   "lastOpenFiles": [
-    "Factorin_legend",
-    "desktop.ini",
-    "ВУ_legend_dev/Billie_legend/Risk_Decisioning_Service_SDD.md",
     "ВУ_legend_dev/Billie_legend/Domain_decompositions/1_Risk_Decisioning_Subdomain.md",
-    "ВУ_legend_dev/Billie_legend/Dunning_Service_SDD.md",
     "ВУ_legend_dev/Billie_legend/Billie_B2B_BNPL_SDD.md",
-    "ВУ_legend_dev/Billie_legend/Domain_decompositions/2_Dunning_and_Collections_Subdomain.md",
-    "ВУ_legend_dev/Billie_legend/Domain_decompositions/6_Debtor_Master_Data_Subdomain.md",
     "ВУ_legend_dev/Billie_legend/Domain_decompositions/3_Order_and_Capture_Subdomain.md",
-    "ВУ_legend_dev/Billie_legend/Domain_decompositions/4_Settlement_and_Treasury_Subdomain.md",
-    "Raiffaisen + RSHB/02_architecture.md",
+    "ВУ_legend_dev/Billie_legend/Domain_decompositions/6_Debtor_Master_Data_Subdomain.md",
+    "desktop.ini",
+    "ВУ_legend_dev/Billie_legend/Dunning_Service_SDD.md",
+    "ВУ_legend_dev/Billie_legend/Risk_Decisioning_Service_SDD.md",
+    "ВУ_legend_dev/Billie_legend/Risk_Decisioning_Service_SDD_filebackup.md",
     "ВУ_legend_dev/Billie_legend/Domain_decompositions/5_IAM_and_Gateway_Subdomain.md",
-    "ВУ_legend_dev/Billie_legend/Domain_decompositions",
-    "ВУ_legend_dev/Resume/3_Tuum_Legend.md",
-    "ВУ_legend_dev/Resume/Last_Project_Deep_Dive_ROP.md",
-    "Raiffaisen + RSHB/10_collection_migration_service.md",
-    "ВУ_legend_dev/Billie_legend",
+    "ВУ_legend_dev/Billie_legend/Domain_decompositions/2_Dunning_and_Collections_Subdomain.md",
+    "ВУ_legend_dev/Billie_legend/Domain_decompositions/4_Settlement_and_Treasury_Subdomain.md",
+    "ВУ_legend_dev/Banking/01_overview.md",
+    "НДО/05_NDO_Interview_Legend_and_QA.md",
+    "Raiffaisen + RSHB/08_developer_experience.md",
+    "Raiffaisen + RSHB/09_developer_timeline.md",
+    "Raiffaisen + RSHB/04_data_flows.md",
+    "ВУ_legend_dev/Компалаенс - ВУ - Legend.md",
     "ВУ_legend_dev/Resume/Tuum_Lending_Servicing_SDD.md",
-    "ВУ_legend_dev/Resume/1_Noesis_Legend.md",
-    "ВУ_legend_dev/Notes/General.md",
-    "ВУ_legend_dev/Resume/2_Delivery_Hero_Legend.md",
-    "ВУ_legend_dev/Resume/Self_Presentation_Pitch.md",
+    "ВУ_legend_dev/Resume/STAR_and_ABT_Stories_Portfolio.md",
+    "НДО/04_NDO_Tech_Stack_Infra_and_Support.md",
+    "НДО/06_NDO_MultiBank_Product_Architecture.md",
+    "НДО/03_NDO_Integrations_and_Protocols.md",
+    "НДО/02_NDO_Substreams_and_Service_Decomposition.md",
+    "НДО/01_NDO_Product_and_Business_Domain.md",
+    "Freedom_bank_dunning_legend/05_resume_experience_block.md",
+    "НДО",
+    "Freedom_bank_dunning_legend/04_developer_legend_middle_plus.md",
+    "Freedom_bank_dunning_legend/02_dunning_use_cases.md",
+    "Freedom_bank_dunning_legend",
+    "Factorin_legend",
+    "ВУ_legend_dev/Billie_legend/Domain_decompositions",
+    "ВУ_legend_dev/Billie_legend",
     "ВУ_legend_dev/Notes/Pasted image 20261028192803.png",
     "ВУ_legend_dev/Notes/Pasted image 20261028183939.png",
     "ВУ_legend_dev/Notes/Pasted image 20261002191804.png",
-    "ВУ_legend_dev/Notes/ВУ - General.md",
     "ВУ_legend_dev/Notes",
-    "ВУ_legend_dev/Resume/Senior_Java_Developer_Portugal_Resume.md",
-    "ВУ_legend_dev/Resume/Senior_Java_Developer_European_Resume.md",
-    "ВУ_legend_dev/Компалаенс - ВУ - Legend.md",
-    "ВУ_legend_dev/Resume/STAR_and_ABT_Stories_Portfolio.md",
     "ВУ_legend_dev/Resume",
-    "ВУ_legend_dev/DBS/РСХБ - resume description example.md",
-    "ВУ_legend_dev/DBS/РСХБ - STAR + ABT stories.md",
     "ВУ_legend_dev/DBS",
     "ВУ_legend_dev/CRM",
-    "ВУ_legend_dev/Banking",
-    "ВУ_legend_dev",
-    "ВУ_legend",
     "source materials/Pasted image 20260903165001.png",
     "source materials/Pasted image 20260903162527.png",
     "source materials/Pasted image 20260903162407.png",

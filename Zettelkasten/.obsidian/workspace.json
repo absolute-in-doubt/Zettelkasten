@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "6 - Main Notes/Взаимодействие BA и SA - Flashcards.md",
+                "file": "6 - Main Notes/Функции работы с датами - Orcale DB.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": true,
@@ -28,7 +28,7 @@
                 }
               },
               "icon": "lucide-file",
-              "title": "Взаимодействие BA и SA - Flashcards"
+              "title": "Функции работы с датами - Orcale DB"
             }
           },
           {
@@ -246,8 +246,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 200,
-    "collapsed": true
+    "width": 200
   },
   "right": {
     "id": "7fe10d33a2dbb90c",
@@ -341,19 +340,23 @@
   },
   "active": "952413f70622f4b1",
   "lastOpenFiles": [
-    "6 - Main Notes/Взаимодействие BA и SA.md",
+    "6 - Main Notes/ORACLE DB.md",
+    "6 - Main Notes/Запросы к иерархии - Oracle DB.md",
+    "6 - Main Notes/Функции работы с датами - Orcale DB.md",
+    "6 - Main Notes/Преобразование типов (явное & неявное) - Oracle DB.md",
+    "4 - Indexes/SQL.md",
+    "6 - Main Notes/UNION, UNION ALL & EXCEPT, EXCEPT ALL - SQL.md",
+    "6 - Main Notes/DECODE & CASE WHEN- Oracle DB.md",
+    "6 - Main Notes/IF и циклы - Oracle DB.md",
     "6 - Main Notes/Взаимодействие BA и SA - Flashcards.md",
+    "6 - Main Notes/Взаимодействие BA и SA.md",
     "4 - Indexes/SA & BA.md",
     "6 - Main Notes/Документ архитектурного проекта.md",
     "6 - Main Notes/Системный подход при разборе задачи - SA.md",
     "6 - Main Notes/Системный подход при разборе задачи - SA - Flashcards.md",
     "6 - Main Notes/Компоненты Бизнес Анализа - SA & BA.md",
     "6 - Main Notes/NVL & COALESCE - Oracle DB.md",
-    "6 - Main Notes/ORACLE DB.md",
-    "6 - Main Notes/Преобразование типов (явное & неявное) - Oracle DB.md",
     "6 - Main Notes/Числовые функции - Oracle DB.md",
-    "4 - Indexes/SQL.md",
-    "6 - Main Notes/Запросы к иерархии - Oracle DB.md",
     "6 - Main Notes/Аналитические функции - Oracle DB.md",
     "4 - Indexes/Экономика.md",
     "6 - Main Notes/Базы данных.md",
@@ -363,10 +366,6 @@
     "6 - Main Notes/Переменные PLSQL - Oracle DB.md",
     "6 - Main Notes/Волчистость - HR параша.md",
     "4 - Indexes/HR параша.md",
-    "6 - Main Notes/BrandNew (РСХБ + СБЕР) - Legend.md",
-    "6 - Main Notes/РСХБ + Сбер - Resume.md",
-    "6 - Main Notes/CircleDevs_2 - GPE - Legend.md",
-    "6 - Main Notes/CircleDevs - GPE - Resume.md",
     "desktop.ini",
     "Pasted image 20261111170757.png",
     "Pasted image 20261111170421.png",

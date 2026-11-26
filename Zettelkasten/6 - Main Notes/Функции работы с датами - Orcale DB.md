@@ -63,6 +63,18 @@ SELECT ename, (SYSDATE-hire_date)/7 AS "Weeks"
 
 
 
+---
+## `EXTRACT`
+
+
+ПОзволяет извлечь числовое значение из значениия `DATE`:
+
+```sql
+SELECT
+	EXTRACT(DAY FROM TO_DATE('2026-02-15'))
+FROM dual;
+```
+
 ----
 #### [[Функции работы с датами - Orcale DB - Flashcards|Link to flashcards]]
 

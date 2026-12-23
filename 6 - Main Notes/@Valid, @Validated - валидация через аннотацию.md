@@ -134,6 +134,38 @@ public void updateUser(
 Фактически **~={purple}@Validated=~** выполняет ту же «объектную» валидацию, что и ~={purple}@Valid=~, но ещё и ~={cyan}выбирает нужные constraints по группе=~.
 
 
+```java
+public interface OnCreate {}
+public interface OnUpdate {}
+```
+
+
+Пример самой валидации, которая происходит только при определенном условии:
+
+```java
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Null;
+import lombok.Data;
+
+@Data
+public class UserDto {
+
+    @Null(groups = OnCreate.class, message = "ID must be empty when creating")
+    @NotNull(groups = OnUpdate.class, message = "ID is required when updating")
+    private Long id;
+
+    @NotBlank(groups = {OnCreate.class, OnUpdate.class})
+    private String name;
+
+    @Email // Belongs to Default.class implicitly
+    private String email;
+}
+
+```
+
+
 ----
 #### [[@Valid - валидация через аннотацию - Flashcards|Link to flashcards]]
 

@@ -8,12 +8,12 @@
         "type": "tabs",
         "children": [
           {
-            "id": "952413f70622f4b1",
+            "id": "e7254d051e93590b",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "6 - Main Notes/Порядок вызова конструкторов и initializer blocks - Java Core.md",
+                "file": "6 - Main Notes/AuthenticationManager - Spring Security.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": true,
@@ -28,11 +28,11 @@
                 }
               },
               "icon": "lucide-file",
-              "title": "Порядок вызова конструкторов и initializer blocks - Java Core"
+              "title": "AuthenticationManager - Spring Security"
             }
           },
           {
-            "id": "3ef8e9e862d2bb00",
+            "id": "952413f70622f4b1",
             "type": "leaf",
             "state": {
               "type": "markdown",
@@ -56,12 +56,12 @@
             }
           },
           {
-            "id": "3f3ba721ce793be0",
+            "id": "762c2b2086c02af4",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "4 - Indexes/Java+.md",
+                "file": "6 - Main Notes/i18n - ApplicationContext - Spring.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": true,
@@ -76,7 +76,103 @@
                 }
               },
               "icon": "lucide-file",
-              "title": "Java+"
+              "title": "i18n - ApplicationContext - Spring"
+            }
+          },
+          {
+            "id": "b3000c9208f03d94",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "6 - Main Notes/Enum - Java.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": true,
+                "backlinkOpts": {
+                  "collapseAll": false,
+                  "extraContext": false,
+                  "sortOrder": "alphabetical",
+                  "showSearch": false,
+                  "searchQuery": "",
+                  "backlinkCollapsed": false,
+                  "unlinkedCollapsed": true
+                }
+              },
+              "icon": "lucide-file",
+              "title": "Enum - Java"
+            }
+          },
+          {
+            "id": "3ef8e9e862d2bb00",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "6 - Main Notes/@Valid - валидация через аннотацию - Flashcards.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": true,
+                "backlinkOpts": {
+                  "collapseAll": false,
+                  "extraContext": false,
+                  "sortOrder": "alphabetical",
+                  "showSearch": false,
+                  "searchQuery": "",
+                  "backlinkCollapsed": false,
+                  "unlinkedCollapsed": true
+                }
+              },
+              "icon": "lucide-file",
+              "title": "@Valid - валидация через аннотацию - Flashcards"
+            }
+          },
+          {
+            "id": "7a7a6fe46fd3620d",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "6 - Main Notes/Аннотации маппинга - MapStruct.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": true,
+                "backlinkOpts": {
+                  "collapseAll": false,
+                  "extraContext": false,
+                  "sortOrder": "alphabetical",
+                  "showSearch": false,
+                  "searchQuery": "",
+                  "backlinkCollapsed": false,
+                  "unlinkedCollapsed": true
+                }
+              },
+              "icon": "lucide-file",
+              "title": "Аннотации маппинга - MapStruct"
+            }
+          },
+          {
+            "id": "3f3ba721ce793be0",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "6 - Main Notes/Custom Jakarta Validation annotations.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": true,
+                "backlinkOpts": {
+                  "collapseAll": false,
+                  "extraContext": false,
+                  "sortOrder": "alphabetical",
+                  "showSearch": false,
+                  "searchQuery": "",
+                  "backlinkCollapsed": false,
+                  "unlinkedCollapsed": true
+                }
+              },
+              "icon": "lucide-file",
+              "title": "Custom Jakarta Validation annotations"
             }
           },
           {
@@ -85,7 +181,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "6 - Main Notes/BASE principles - БД.md",
+                "file": "6 - Main Notes/Взаимодействия с remote repo - Git.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": true,
@@ -100,7 +196,7 @@
                 }
               },
               "icon": "lucide-file",
-              "title": "BASE principles - БД"
+              "title": "Взаимодействия с remote repo - Git"
             }
           },
           {
@@ -109,7 +205,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "6 - Main Notes/Spring Docs (OpenAPI & Swagger).md",
+                "file": "6 - Main Notes/Команды сборки - Maven.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": true,
@@ -124,7 +220,7 @@
                 }
               },
               "icon": "lucide-file",
-              "title": "Spring Docs (OpenAPI & Swagger)"
+              "title": "Команды сборки - Maven"
             }
           },
           {
@@ -259,8 +355,7 @@
               "title": "Балансировка нагрузки + Sticky-маршрутизация на API Getaway"
             }
           }
-        ],
-        "currentTab": 4
+        ]
       }
     ],
     "direction": "vertical"
@@ -294,7 +389,7 @@
             "state": {
               "type": "search",
               "state": {
-                "query": "OPenAPI",
+                "query": "Spring Validation",
                 "matchingCase": false,
                 "explainSearch": false,
                 "collapseAll": false,
@@ -422,35 +517,38 @@
       "obsidian-to-anki-plugin:Obsidian_to_Anki - Scan Vault": false
     }
   },
-  "active": "8b3fa2b65902cb0c",
+  "active": "e7254d051e93590b",
   "lastOpenFiles": [
-    "6 - Main Notes/WebMVC-UI configuration properties - Spring OpenAPI docs.md",
-    "6 - Main Notes/Spring Docs (OpenAPI & Swagger).md",
-    "6 - Main Notes/@Schema - Spring OpenAPI WebMVC docs.md",
+    "6 - Main Notes/AuthenticationManager - Spring Security.md",
+    "6 - Main Notes/Spring Security.md",
+    "6 - Main Notes/Spring Security Filters.md",
+    "4 - Indexes/Spring.md",
+    "6 - Main Notes/ApplicationContext - Spring.md",
+    "6 - Main Notes/i18n - ApplicationContext - Spring.md",
+    "6 - Main Notes/Spring Core.md",
+    "6 - Main Notes/MapStruct.md",
+    "6 - Main Notes/Аннотации маппинга - MapStruct.md",
+    "6 - Main Notes/Маппинг вложенных полей - MapStruct.md",
     "4 - Indexes/Java+.md",
-    "6 - Main Notes/Волчистость - HR параша.md",
-    "4 - Indexes/HR параша.md",
-    "6 - Main Notes/DDD и разработка системы с нуля - System Design.md",
-    "4 - Indexes/System Design.md",
-    "6 - Main Notes/Reverse proxy - System Design.md",
-    "6 - Main Notes/CDN - System Design.md",
-    "6 - Main Notes/Полный алгоритм разработки дизайна приложения - System Design.md",
-    "6 - Main Notes/PACELC - расширение CAP - System Design.md",
-    "6 - Main Notes/PACELC - расширение CAP - System Design - Flashcards.md",
-    "6 - Main Notes/Underlying libraries configuration - SLF4J.md",
+    "4 - Indexes/Python.md",
+    "6 - Main Notes/Готовые аннотации - Jakarta Validation.md",
+    "6 - Main Notes/Jakarta Validation.md",
+    "6 - Main Notes/@Valid - валидация через аннотацию - Flashcards.md",
+    "6 - Main Notes/@Valid, @Validated - валидация через аннотацию.md",
+    "6 - Main Notes/Взаимодействия с remote repo - Git.md",
+    "3 - Tags/Git.md",
+    "6 - Main Notes/Изменение, удаление коммитов & откат изменений - Git.md",
     "6 - Main Notes/BASE principles - БД.md",
-    "6 - Main Notes/Базы данных.md",
-    "6 - Main Notes/Преобразование типов (явное & неявное) - Oracle DB.md",
+    "6 - Main Notes/Custom Jakarta Validation annotations.md",
+    "6 - Main Notes/Spring Validation.md",
+    "6 - Main Notes/Работа Validator под капотом - Spring Validation.md",
+    "6 - Main Notes/Branching - Git.md",
+    "6 - Main Notes/Enum - Java.md",
+    "4 - Indexes/Java Core.md",
+    "Pasted image 20261221195315.png",
+    "Pasted image 20261221195203.png",
+    "Pasted image 20261221194926.png",
     "desktop.ini",
-    "6 - Main Notes/ORACLE DB.md",
-    "6 - Main Notes/Функции работы с датами - Orcale DB.md",
-    "6 - Main Notes/Строковые функции - Orcale DB.md",
-    "6 - Main Notes/Запросы к иерархии - Oracle DB.md",
-    "6 - Main Notes/IF и циклы - Oracle DB.md",
-    "6 - Main Notes/Типы данных - Oracle DB.md",
-    "4 - Indexes/SQL.md",
-    "6 - Main Notes/Users - Keycloak.md",
-    "6 - Main Notes/Keycloak.md",
     "fig1_bpmn_as_is.png",
     "Pasted image 20261111170757.png",
     "Pasted image 20261111170421.png",
@@ -458,9 +556,6 @@
     "Pasted image 20261110135953.png",
     "Pasted image 20261110114727.png",
     "Pasted image 20261110114507.png",
-    "Pasted image 20261110113318.png",
-    "Pasted image 20261110112610.png",
-    "Pasted image 20261110105838.png",
     "7 - Work",
     "2 - Source Materials/RSHB_Sber_resume.pdf",
     "RSHB_Sber_resume.pdf",

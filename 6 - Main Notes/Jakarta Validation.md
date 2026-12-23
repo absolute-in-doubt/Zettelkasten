@@ -8,7 +8,7 @@ Jakart Validation - стандарт валидации (спецификаци�
 [[@Valid, @Validated - валидация через аннотацию]]
 [[Ручная валидация - Jakarta Validation]]
 
-[[Аннотации - Jakarta Validation]]
+[[Готовые аннотации - Jakarta Validation]]
 
 
 ----

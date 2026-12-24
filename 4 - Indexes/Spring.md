@@ -100,6 +100,9 @@ Spring Framework
 ### [[Spring Security]]
 
 
+### [[Spring Validation]]
+
+
 ### [[Spring Docs (OpenAPI & Swagger)]]
 
 

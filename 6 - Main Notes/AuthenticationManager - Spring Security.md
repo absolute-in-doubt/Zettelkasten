@@ -47,7 +47,7 @@ public boolean supports(Class<?> authentication) {
 
 
 ---
-### Реализации AuthenticationProvider и Authenticaation, которые онии обрабатывают
+### Реализации AuthenticationProvider и Authenticaation, которые они обрабатывают
 
 - `JwtAuthenticationProvider` обрабатывает `BearerTokenAuthenticationToken`
   Проверяет валидность Jwt

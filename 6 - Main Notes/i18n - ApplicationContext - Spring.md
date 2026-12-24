@@ -39,6 +39,25 @@ public interface MessageSource {
 [[ApplicationContext - Spring#5. MessageSource|ApplicationContext]] реализует данный интерфейс.
 
 
+> [!danger]
+> Сконфигурированный вручную `MessageSource` заменяет дефолтный `MessageSource`, который конфигурирует Spring Security.
+> Если мы хотим сконфигурировать свой `MessageSource`, то должны также добавить и пакеты, к которым обращается Spring Security:
+> ```java
+> @Bean
+>public MessageSource messageSource() {
+>	Locale.setDefault(Locale.ENGLISH);
+>	ReloadableResourceBundleMessageSource messageSource = new ReloadableREsourceBundleMessageSource();	
+>	ReloadableResourceBundleMessageSource messageSource = new ReloadableResourceBundleMessageSource();
+>	messageSource.setBasenames(
+>	"classpath:messages",     // checked first (your overrides & app messages)
+>	"classpath:org/springframework/security/messages" // fallback (Spring Security defaults)
+>	);
+>	return messageSource;
+>}
+> ```
+
+
+
 ----
 ### Как работает `getMessage()` под капотом
 
